@@ -35,7 +35,7 @@ const API_CONFIG = {
     OPENROUTER_URL: 'https://openrouter.ai/api/v1/chat/completions',
     //API_KEY: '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',
     //API_KEY:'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',//, UNTUK UJI COBA KE DOSEN
-    API_KEY:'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', //UNTUK UJI COBA KE DOSEN
+    API_KEY:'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', //UNTUK UJI COBA KE DOSEN
     MODEL: 'deepseek/deepseek-r1',
     SITE_URL: 'https://yoursite.com',
     SITE_NAME: 'Academic Strategy App',
@@ -1847,4 +1847,5 @@ function showNotification(message, type = 'info') {
     } catch (error) {
         console.error('❌ Error showing notification:', error);
     }
+
 }

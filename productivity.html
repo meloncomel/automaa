@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automa - Produktivitas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="productivity.css">
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <button class="sidebar-toggle" id="toggleBtn">☰</button>
+                <span class="logo-text">⚡Automa</span>
+            </div>
+            <nav>
+                <ul>
+                    <li>
+                        <a href="index.html" data-tooltip="Beranda">
+                            <i class="fas fa-home"></i>
+                            <span class="nav-text">Beranda</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="planner.html" data-tooltip="Planner">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span class="nav-text">Rencana</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="task.html" data-tooltip="Task">
+                            <i class="fas fa-tasks"></i>
+                            <span class="nav-text">Tugas</span>
+                        </a>
+                    </li>
+                    <li class="active">
+                        <a href="productivity.html" data-tooltip="Academic Progress">
+                            <i class="fas fa-chart-line"></i>
+                            <span class="nav-text">Produktivitas</span>     
+                        </a>
+                    </li>
+                    <li>
+                        <a href="academicstrategy.html" data-tooltip="Productivity">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span class="nav-text">Strategi Akademik</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <span>Produktivitas</span>
+                </div>
+                <div class="top-icons">
+                    <input type="text" placeholder="Cari..." />
+                    <a href="notifikasi.html"><span class="icon"><i class="fa-solid fa-bell fa-xl" style="color: #2c2f48;"></i></span></a>
+              
+                    <!-- Ikon Profil + Dropdown -->
+                    <div class="profile-wrapper" id="profileWrapper">
+                    <span class="icon profile-icon" id="profileIcon" role="button" tabindex="0" aria-label="Profile Menu"><i class="fa-solid fa-user fa-xl" style="color: #2c2f48;"></i></span>
+                    <div class="dropdown-menu" id="profileDropdown" aria-hidden="true">
+                    <!-- Guest Menu -->
+                    <div id="guestMenu">
+                        <a href="login.html" role="menuitem">
+                            <i class="fa-regular fa-user"></i> 
+                            <span>Daftar/Masuk</span>
+                        </a>
+                    </div>
+            
+                    <!-- User Menu (hidden by default) -->
+                    <div id="userMenu" style="display: none;">
+                        <a href="#" id="editProfileBtn" role="menuitem">
+                            <i class="fas fa-user-edit"></i> 
+                            <span>Ubah Profil</span>
+                        </a>
+                    <div class="divider"></div>
+                        <a href="#" id="logoutBtn" role="menuitem">
+                            <i class="fas fa-sign-out-alt"></i> 
+                            <span>Keluar</span>
+                        </a>
+                    </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="productivity-container">
+                <div class="dashboard-grid">
+                    <!-- Productivity Score -->
+                    <div class="productivity-score" id="productivityScore">
+                        <h3>Skor Produktifitas</h3>
+                        <div class="score-circle">
+                            <svg>
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" style="stop-color:#2c2f48"/>
+                                        <stop offset="100%" style="stop-color:#3d4157"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle class="bg-circle" cx="75" cy="75" r="45"></circle>
+                                <circle class="progress-circle" cx="75" cy="75" r="45" id="progressCircle"></circle>
+                            </svg>
+                            <div class="score-text" id="scoreText">0%</div>
+                        </div>
+                        <div class="score-label">Berdasarkan penyelesaian tugas dan kedisiplinan mengikuti jadwal</div>
+                    </div>
+
+                <!-- Daily Task Progress -->
+                <div class="daily-progress">
+                    <h3>Progres Harian Tugas</h3>
+                    <div id="dailyPlansListt" class="task-list mt-2">
+                        <!-- Tasks will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                    <!-- Weekly Analysis Chart -->
+                    <div class="weekly-analysis">
+                        <h3 id="weekly-analysis-title">Analisis Mingguan</h3>
+                        <div class="chart-container">
+                            <canvas id="weeklyChart"></canvas>
+                        </div>
+                        <div class="chart-labels">
+                            <span class="chart-label">Sen</span>
+                            <span class="chart-label">Sel</span>
+                            <span class="chart-label">Rab</span>
+                            <span class="chart-label">Kam</span>
+                            <span class="chart-label">Jum</span>
+                            <span class="chart-label">Sab</span>
+                            <span class="chart-label">Min</span>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Cards -->
+        
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // Inisialisasi dropdown profil
+    console.log('Initializing profile dropdown...');
+    
+    // Pastikan DOM sudah loaded
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeProfileDropdown);
+    } else {
+        initializeProfileDropdown();
+    }
+    
+    function initializeProfileDropdown() {
+        const profileIcon = document.getElementById('profileIcon');
+        const profileWrapper = document.getElementById('profileWrapper');
+        
+        if (profileIcon && profileWrapper) {
+            console.log('Profile elements found, setting up event listeners');
+            
+            // Event untuk keyboard accessibility
+            profileIcon.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    profileIcon.click();
+                }
+            });
+            
+            // Event untuk escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    profileWrapper.classList.remove('active');
+                }
+            });
+        } else {
+            console.error('Profile dropdown elements not found!');
+        }
+    }
+
+    // === Sidebar Toggle & Responsive ===
+let sidebarOpen = true;
+
+document.addEventListener("DOMContentLoaded", () => {
+  const toggleBtn = document.getElementById("toggleBtn");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", toggleSidebar);
+  }
+});
+
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const mainContent = document.getElementById('mainContent');
+  
+  if (sidebarOpen) {
+    sidebar.classList.add('collapsed');
+    mainContent.classList.add('sidebar-collapsed');
+    sidebarOpen = false;
+  } else {
+    sidebar.classList.remove('collapsed');
+    mainContent.classList.remove('sidebar-collapsed');
+    sidebarOpen = true;
+  }
+}
+
+function checkScreenSize() {
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.add('collapsed');
+    document.getElementById('mainContent').classList.add('sidebar-collapsed');
+    sidebarOpen = false;
+  } else {
+    if (!sidebarOpen) {
+      document.getElementById('sidebar').classList.remove('collapsed');
+      document.getElementById('mainContent').classList.remove('sidebar-collapsed');
+      sidebarOpen = true;
+    }
+  }
+}
+
+window.addEventListener('load', checkScreenSize);
+window.addEventListener('resize', checkScreenSize);
+// Profile Dropdown Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const profileWrapper = document.querySelector('.profile-wrapper');
+    const profileIcon = profileWrapper?.querySelector('.icon, .profile-icon, [data-profile-toggle]');
+    const dropdownMenu = document.querySelector('.dropdown-menu');
+
+    if (!profileWrapper || !dropdownMenu) {
+        console.warn('Profile dropdown elements not found');
+        return;
+    }
+
+    // Toggle dropdown when profile icon is clicked
+    profileIcon?.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        profileWrapper.classList.toggle('active');
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!profileWrapper.contains(e.target)) {
+            profileWrapper.classList.remove('active');
+        }
+    });
+
+    // Prevent dropdown from closing when clicking inside the menu
+    dropdownMenu.addEventListener('click', function(e) {
+        e.stopPropagation();
+    });
+
+    // Handle dropdown menu items
+    const dropdownItems = dropdownMenu.querySelectorAll('a');
+    dropdownItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            const href = this.getAttribute('href');
+            const action = this.getAttribute('data-action');
+
+            if (action === 'logout') {
+                e.preventDefault();
+                handleLogout();
+            } else if (action === 'profile') {
+                e.preventDefault();
+                handleProfileView();
+            } else if (action === 'settings') {
+                e.preventDefault();
+                handleSettings();
+            }
+
+            // Close dropdown after action
+            profileWrapper.classList.remove('active');
+        });
+    });
+});
+
+// Handle logout functionality
+function handleLogout() {
+    if (confirm('Apakah Anda yakin ingin keluar?')) {
+        try {
+            // If using Firebase Auth
+            if (typeof auth !== 'undefined' && auth.currentUser) {
+                auth.signOut().then(() => {
+                    console.log('User logged out successfully');
+                }).catch((error) => {
+                    console.error('Logout error:', error);
+                    alert('Terjadi kesalahan saat logout');
+                });
+            } else {
+                // Fallback: clear local data and redirect
+                localStorage.clear();
+                sessionStorage.clear();
+            }
+        } catch (error) {
+            console.error('Logout error:', error);
+            alert('Terjadi kesalahan saat logout');
+        }
+    }
+}
+
+// Optional: Add keyboard navigation for accessibility
+document.addEventListener('keydown', function(e) {
+    const profileWrapper = document.querySelector('.profile-wrapper');
+    
+    if (e.key === 'Escape' && profileWrapper?.classList.contains('active')) {
+        profileWrapper.classList.remove('active');
+    }
+});
+
+    </script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
+
+    <script type="module" src="productivity.js"></script>
+    <script type="module" src="planner.js"></script>
+    <script type="module" src="logout.js"></script>
+    <script type="module" src="global notification.js"></script>
+</body>
+</html>

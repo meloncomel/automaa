@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automa - Rencana</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="planner.css">
+
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <button class="sidebar-toggle" id="toggleBtn">☰</button>
+                <span class="logo-text">⚡Automa</span>
+            </div>
+            <nav>
+                <ul>
+                    <li>
+                        <a href="index.html" data-tooltip="Beranda">
+                            <i class="fas fa-home"></i>
+                            <span class="nav-text">Beranda</span>
+                        </a>
+                    </li>
+                    <li class="active">
+                        <a href="planner.html" data-tooltip="Planner">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span class="nav-text">Rencana</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="task.html" data-tooltip="Task">
+                            <i class="fas fa-tasks"></i>
+                            <span class="nav-text">Tugas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="productivity.html" data-tooltip="Academic Progress">
+                            <i class="fas fa-chart-line"></i>
+                            <span class="nav-text">Produktivitas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="academicstrategy.html" data-tooltip="Productivity">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span class="nav-text">Strategi Akademik</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <span>Rencana</span>
+                <div class="top-icons">
+                    <input type="text" placeholder="Cari..." id="searchInput" />
+                    <a href="notifikasi.html"><span class="icon"><i class="fa-solid fa-bell fa-xl" style="color: #2c2f48;"></i></span></a>
+                    
+                    <!-- Profile Dropdown -->
+                    <div class="profile-wrapper" id="profileWrapper">
+                        <span class="icon profile-icon" id="profileIcon"><i class="fa-solid fa-user fa-xl" style="color: #2c2f48;"></i></span>
+                        <div class="dropdown-menu" id="profileDropdown">
+                            <!-- Guest Menu -->
+                            <div id="guestMenu">
+                                <a href="login.html">
+                                    <i class="fa-regular fa-user"></i> Daftar/Masuk
+                                </a>
+                            </div>
+                            
+                            <!-- User Menu (hidden by default) -->
+                            <div id="userMenu" style="display: none;">
+                                <a href="#" id="editProfileBtn">
+                                    <i class="fas fa-user-edit"></i> Ubah Profil
+                                </a>
+                                <a href="#" id="logoutBtn">
+                                    <i class="fas fa-sign-out-alt"></i> Keluar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- AI Chat Button -->
+            <button class="ai-chat-btn" id="aiChatBtn">
+                <span class="ai-icon">🤖</span>
+            </button>
+
+            <!-- AI Chat Modal -->
+            <div class="ai-chat-modal" id="aiChatModal">
+                <div class="chat-header">
+                    <h3>🎯 Asisten Jadwal Pintar</h3>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Chat messages akan ditampilkan di sini -->
+                </div>
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Contoh: 'makan siang jam 2 hari ini'">
+                    <button class="send-btn" id="sendBtn">Kirim</button>
+                </div>
+            </div>
+
+            <!-- Priority Selection Modal -->
+            <div class="modal" id="priorityModal" style="display: none;">
+                <div class="modal-content priority-modal-content">
+                    <div class="modal-header">
+                        <h3 id="priorityModalTitle">Pilih Prioritas Rencana</h3>
+                        <button class="close-btn" id="closePriorityModal">×</button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="priorityModalText">Pilih tingkat prioritas untuk rencana ini:</p>
+                        <div class="priority-options">
+                            <button class="priority-btn high" data-priority="tinggi">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>Prioritas Tinggi</span>
+                                <small>Sangat penting dan mendesak</small>
+                            </button>
+                            <button class="priority-btn medium" data-priority="sedang">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span>Prioritas Sedang</span>
+                                <small>Penting tapi tidak terlalu mendesak</small>
+                            </button>
+                            <button class="priority-btn low" data-priority="rendah">
+                                <i class="fas fa-minus-circle"></i>
+                                <span>Prioritas Rendah</span>
+                                <small>Bisa dilakukan kapan saja</small>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conflict Resolution Modal -->
+            <div class="modal" id="conflictModal" style="display: none;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Jadwal Bentrok</h3>
+                        <button class="close-btn" id="closeConflictModal">×</button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="conflictText"></div>
+                        <div class="conflict-suggestions" id="conflictSuggestions"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="cancel-btn" id="cancelConflictBtn">Batal</button>
+                        <button type="button" class="save-btn" id="resolveConflictBtn">Simpan</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Controls -->
+            <div class="calendar-controls">
+                <div class="view-toggle">
+                    <button class="view-btn active" id="monthView">Bulanan</button>
+                    <button class="view-btn" id="yearView">Tahunan</button>
+                </div>
+            </div>
+
+            <!-- Planner Container -->
+            <div class="planner-container">
+                <!-- Top Section - Calendar and Events -->
+                <div class="top-section">
+                    <!-- Calendar Section -->
+                    <div class="calendar-section">
+                        <!-- Monthly Calendar -->
+                        <div class="monthly-calendar" id="monthlyCalendar">
+                            <div class="calendar-header">
+                                <button class="nav-btn" id="prevMonth"> < </button>
+                                <div class="month-year">
+                                    <span id="currentMonth">January</span>
+                                    <span id="currentYear">2025</span>
+                                </div>
+                                <button class="nav-btn" id="nextMonth"> > </button>
+                            </div>
+
+                            <div class="calendar-actions">
+                                <button class="add-event-btn" id="addEventBtn">
+                                    <i class="fas fa-plus"></i> Tambah Rencana
+                                </button>
+                            </div>
+
+                            <div class="calendar-grid" id="calendarGrid">
+                                <div class="weekdays">
+                                    <div class="weekday">Sen</div>
+                                    <div class="weekday">Sel</div>
+                                    <div class="weekday">Rab</div>
+                                    <div class="weekday">Kam</div>
+                                    <div class="weekday">Jum</div>
+                                    <div class="weekday">Sab</div>
+                                    <div class="weekday">Min</div>
+                                </div>
+                                <div class="days-grid" id="daysGrid">
+                                    <!-- Days will be generated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Yearly Calendar -->
+                        <div class="yearly-calendar hidden" id="yearlyCalendar">
+                            <div class="year-header">
+                                <button class="nav-btn" id="prevYear"> < </button>
+                                <h2 id="yearTitle">2025</h2>
+                                <button class="nav-btn" id="nextYear"> > </button>
+                            </div>
+                            <div class="year-grid" id="yearGrid">
+                                <!-- 12 months will be generated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Events Section -->
+                    <div class="events-section">
+                        <div class="events-header">
+                            <h3 id="eventsTitle">Rencana Mendatang</h3>
+                            <div class="event-stats">
+                                <div class="stat-item">
+                                    <span class="stat-number" id="totalEvents">0</span>
+                                    <span class="stat-label">Total</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-number" id="todayEvents">0</span>
+                                    <span class="stat-label">Hari Ini</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="events-list" id="eventsList">
+                            <!-- Empty state -->
+                            <div class="empty-state" id="emptyState">
+                                <div class="empty-state-icon">
+                                    <i class="fas fa-calendar-plus"></i>
+                                </div>
+                                <div class="empty-state-text">Belum ada rencana</div>
+                                <div class="empty-state-subtext">Klik tanggal atau tombol "Tambah Rencana" untuk membuat rencana baru</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Section -->
+                <div class="history-section">
+                    <div class="history-header">
+                        <h1>Riwayat</h1>
+                        <div class="history-stats">
+                            <span class="history-count" id="historyCount">0</span>
+                            <span class="history-label">Selesai</span>
+                        </div>
+                    </div>
+                    <div class="history-list" id="historyList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <div class="empty-state-text">Belum ada riwayat</div>
+                            <div class="empty-state-subtext">Rencana yang sudah selesai akan muncul di sini</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Event Modal -->
+    <div class="modal" id="eventModal">
+        <div class="modal-content scrollable-modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Tambah Rencana Baru</h3>
+            </div>
+            <div class="modal-body scrollable-body">
+                <form id="eventForm">
+                    <div class="form-group">
+                        <label for="eventTitle">Judul Rencana</label>
+                        <input type="text" id="eventTitle" name="title" placeholder="Masukkan judul rencana" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventDate">Tanggal</label>
+                        <input type="date" id="eventDate" name="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventTime">Waktu</label>
+                        <input type="text" id="eventTime" name="time" required placeholder="Pilih waktu" readonly onclick="openTimePicker()">
+                    </div>
+                    <div class="form-group">
+                        <label for="eventDescription">Deskripsi</label>
+                        <textarea id="eventDescription" name="description" rows="3" placeholder="Masukkan deskripsi rencana (opsional)"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventCategory">Kategori</label>
+                        <select id="eventCategory" name="category" required>
+                            <option value="" disabled selected>Pilih Kategori</option>
+                            <option value="meeting">Meeting</option>
+                            <option value="reminder">Pengingat</option>
+                            <option value="tugas">Tugas</option>
+                            <option value="personal">Personal</option>
+                            <option value="academic">Akademik</option>
+                            <option value="meal">Makan</option>
+                            <option value="health">Kesehatan</option>
+                            <option value="leisure">Rekreasi</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventPriority">Prioritas</label>
+                        <select id="eventPriority" name="priority" required>
+                            <option value="" disabled selected>Pilih Prioritas</option>
+                            <option value="tinggi">Prioritas Tinggi</option>
+                            <option value="sedang">Prioritas Sedang</option>
+                            <option value="rendah">Prioritas Rendah</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="eventCompleted" name="completed">
+                            <span class="checkmark"></span>
+                            Tandai sebagai selesai
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="cancel-btn" id="cancelBtn">Batal</button>
+                <button type="submit" class="save-btn" id="saveEventBtn" form="eventForm">Simpan Rencana</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Time Picker Modal -->
+    <div class="time-picker-modal" id="timePickerModal">
+        <div class="time-picker-container">
+            <button class="close-btn" onclick="closeTimePicker()">&times;</button>
+            
+            <div class="header">
+                <h2 class="title">Pilih Waktu</h2>
+                <p class="subtitle">Pilih waktu untuk rencana Anda</p>
+            </div>
+
+            <div class="time-display">
+                <div class="time-part hours" id="hoursDisplay" onclick="switchToHours()">03</div>
+                <div class="time-separator">:</div>
+                <div class="time-part minutes" id="minutesDisplay" onclick="switchToMinutes()">30</div>
+            </div>
+
+            <div class="clock-container">
+                <div class="clock-face" id="clockFace">
+                    <div class="center-dot"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="control-btn" onclick="closeTimePicker()">Batal</button>
+                <button class="control-btn ok-btn" onclick="confirmSelectedTime()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div class="loading" id="loadingIndicator" style="display: none;">
+        <div class="spinner"></div>
+        <span>Memproses...</span>
+    </div>
+
+ <!-- 1. jQuery PERTAMA -->
+ <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+ <!-- 2. Chart.js jika diperlukan -->
+ <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+    
+    <script>
+        // Time Picker Functions
+        let timePickerMode = 'hours';
+        let timePickerHour = 3;
+        let timePickerMinute = 30;
+
+        function openTimePicker() {
+            const modal = document.getElementById('timePickerModal');
+            modal.classList.add('show');
+            
+            const currentTime = document.getElementById('eventTime').value;
+            if (currentTime) {
+                const [hours, minutes] = currentTime.split(':');
+                timePickerHour = parseInt(hours);
+                timePickerMinute = parseInt(minutes);
+            }
+            
+            initializeTimePicker();
+        }
+
+        function closeTimePicker() {
+            const modal = document.getElementById('timePickerModal');
+            modal.classList.remove('show');
+        }
+
+        function saveSelectedTime() {
+            confirmSelectedTime();
+        }
+
+        function confirmSelectedTime() {
+            const timeString = `${timePickerHour.toString().padStart(2, '0')}:${timePickerMinute.toString().padStart(2, '0')}`;
+            document.getElementById('eventTime').value = timeString;
+            closeTimePicker();
+        }
+
+        function initializeTimePicker() {
+            const clockFace = document.getElementById('clockFace');
+            
+            const existingNumbers = clockFace.querySelectorAll('.clock-number');
+            existingNumbers.forEach(num => num.remove());
+
+            if (timePickerMode === 'hours') {
+                // Create hour numbers (1-12) - lingkaran luar
+                for (let i = 1; i <= 12; i++) {
+                    createClockNumber(i, i, 100, () => selectTimeHour(i));
+                }
+                
+                // Add 24-hour numbers (13-23) - lingkaran dalam
+                for (let i = 13; i <= 24; i++) {
+                    createClockNumber(i, i, 60, () => selectTimeHour(i));
+                }
+            } else {
+                // Create minute numbers (00, 05, 10, etc.)
+                for (let i = 0; i < 60; i += 5) {
+                    const minutePosition = i / 5; // 0,1,2,3...11
+                    createClockNumber(i.toString().padStart(2, '0'), minutePosition, 100, () => selectTimeMinute(i));
+                }
+            }
+            
+            updateTimeClockHand();
+            updateTimeDisplay();
+        }
+
+        function createClockNumber(displayValue, positionValue, radius, clickHandler) {
+            const clockFace = document.getElementById('clockFace');
+            const number = document.createElement('div');
+            number.className = 'clock-number';
+            number.textContent = displayValue;
+            
+            // Fix: Perbaiki posisi angka pada jam
+            let angle;
+            if (timePickerMode === 'hours') {
+                // Untuk jam: 12=0°, 1=30°, 2=60°, 3=90°, dst
+                angle = (positionValue - 12) * 30; // positionValue adalah jam asli (1-12)
+                if (positionValue >= 12) {
+                    angle = (positionValue - 12) * 30; // 12=0°, 1=30°, 2=60°, dst
+                } else {
+                    angle = ((positionValue - 12) - 12) * 30; // untuk jam 13-23
+                }
+            } else {
+                // Untuk menit: 0=0°, 5=30°, 10=60°, 15=90°, dst
+                angle = positionValue * 30; // positionValue adalah increment 0,1,2,3...11
+            }
+            
+            const radian = angle * Math.PI / 180;
+            const x = 140 + Math.cos(radian) * radius;
+            const y = 140 + Math.sin(radian) * radius;
+            
+            number.style.left = `${x - 15}px`;
+            number.style.top = `${y - 15}px`;
+            
+            if (radius === 60) {
+                number.style.fontSize = '12px';
+            }
+            
+            // Check if this number should be selected
+            if (timePickerMode === 'hours') {
+                if (displayValue === timePickerHour || 
+                    (typeof displayValue === 'number' && displayValue === timePickerHour)) {
+                    number.classList.add('selected');
+                }
+            } else {
+                if (parseInt(displayValue) === timePickerMinute) {
+                    number.classList.add('selected');
+                }
+            }
+            
+            number.addEventListener('click', clickHandler);
+            clockFace.appendChild(number);
+        }
+
+        function selectTimeHour(hour) {
+            timePickerHour = hour;
+            initializeTimePicker();
+            
+            setTimeout(() => {
+                switchToMinutes();
+            }, 300);
+        }
+
+        function selectTimeMinute(minute) {
+            timePickerMinute = minute;
+            initializeTimePicker();
+        }
+
+        function switchMode() {
+            if (timePickerMode === 'hours') {
+                switchToMinutes();
+            } else {
+                switchToHours();
+            }
+        }
+
+        function switchToMinutes() {
+            timePickerMode = 'minutes';
+            document.querySelector('.time-part.hours').style.background = 'rgba(44, 47, 72, 0.2)';
+            document.querySelector('.time-part.hours').style.color = '#666';
+            document.querySelector('.time-part.minutes').style.background = '#2c2f48';
+            document.querySelector('.time-part.minutes').style.color = 'white';
+            initializeTimePicker();
+        }
+
+        function switchToHours() {
+            timePickerMode = 'hours';
+            document.querySelector('.time-part.minutes').style.background = 'rgba(44, 47, 72, 0.2)';
+            document.querySelector('.time-part.minutes').style.color = '#666';
+            document.querySelector('.time-part.hours').style.background = '#2c2f48';
+            document.querySelector('.time-part.hours').style.color = 'white';
+            initializeTimePicker();
+        }
+
+        function updateTimeClockHand() {
+        }
+
+        function updateTimeDisplay() {
+            document.getElementById('hoursDisplay').textContent = timePickerHour.toString().padStart(2, '0');
+            document.getElementById('minutesDisplay').textContent = timePickerMinute.toString().padStart(2, '0');
+        }
+
+        // Close time picker when clicking outside
+        document.getElementById('timePickerModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeTimePicker();
+            }
+        });
+    </script>
+    
+
+
+<!-- File kamu -->
+<script src="planner.js" type="module"></script>
+
+<script type="module" src="productivity.js"></script>
+<script type="module" src="global notification.js"></script>
+</body>
+</html>

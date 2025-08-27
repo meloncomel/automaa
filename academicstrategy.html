@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automa - Strategi Akademik</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
+    <link rel="stylesheet" href="acastra.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+      <div class="logo">
+        <button class="sidebar-toggle" id="toggleBtn">☰</button>
+        <span class="logo-text">⚡Automa</span>
+      </div>
+      <nav>
+        <ul>
+          <li >
+            <a href="index.html" data-tooltip="Beranda">
+                <i class="fas fa-home"></i>
+              <span class="nav-text">Beranda</span>
+            </a>
+          </li>
+          <li>
+            <a href="planner.html" data-tooltip="Planner">
+                <i class="fas fa-calendar-alt"></i>
+              <span class="nav-text">Rencana</span>
+            </a>
+          </li>
+          <li>
+            <a href="task.html" data-tooltip="Task">
+                <i class="fas fa-tasks"></i>
+              <span class="nav-text">Tugas</span>
+            </a>
+          </li>
+          <li>
+            <a href="productivity.html" data-tooltip="Productivity">
+                <i class="fas fa-chart-line"></i>
+              <span class="nav-text">Produktivitas</span>
+            </a>
+          </li>
+          <li class="active">
+            <a href="academicstrategy.html" data-tooltip="Academic Progress">
+                <i class="fas fa-graduation-cap"></i>
+              <span class="nav-text">Strategi Akademik</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper" id="mainWrapper">
+            <!-- Header -->
+            <header class="topbar">
+                <h1>Strategi Akademik</h1>
+                <div class="top-icons">
+                    <input type="text" placeholder="Cari semester ..." />
+                    <a href="notifikasi.html"><span class="icon"><i class="fa-solid fa-bell fa-xl" style="color: #2c2f48;"></i></span></a>
+              
+                    <!-- Ikon Profil + Dropdown -->
+                    <div class="profile-wrapper">
+                      <span class="icon profile-icon" id="profileIcon"><i class="fa-solid fa-user fa-xl" style="color: #2c2f48;"></i></span>
+                      <div class="dropdown-menu" id="profileDropdown">
+                        <a href="editprofil.html">
+                          <i class="fa-regular fa-user"></i> Daftar/Masuk
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+            </header>
+
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs" id="semesterTabs">
+                <button class="tab-btn add-semester-btn" id="addSemesterBtn">+ Tambah Semester</button>
+            </div>
+            
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Loading State -->
+                <div class="loading-state" id="loadingState" style="display: none;">
+                    <div class="loading-spinner"></div>
+                    <div>Memuat data akademik...</div>
+                </div>
+
+                <!-- Semester Cards Container -->
+                <div class="semester-cards" id="semesterCards">
+                    <!-- Goals akan dimuat dari Firebase -->
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="empty-state-text">Belum ada semester yang ditambahkan</div>
+                    <div class="empty-state-subtext">Klik "Tambah Semester" untuk membuat goals per semestermu</div>
+                </div>
+            </div>
+
+            <!-- AI Chat Button -->
+            <button class="ai-chat-btn" id="aiChatBtn">
+                <span class="ai-icon">🤖</span>
+            </button>
+
+            <!-- AI Chat Modal -->
+            <div class="ai-chat-modal" id="aiChatModal">
+                <div class="chat-header">
+                    <h3>🎯 Konsultan Strategi Akademik</h3>
+                    <button class="close-btn" id="closeChatBtn">×</button>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Chat messages akan ditampilkan di sini -->
+                </div>
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Tanyakan strategi akademik Anda...">
+                    <button class="send-btn" id="sendBtn">Kirim</button>
+                </div>
+            </div>
+
+            <!-- Semester Modal -->
+            <div class="semester-modal" id="semesterModal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>🎓 Tambah Semester Baru</h3>
+                        <button class="modal-close" id="closeSemesterModalBtn">×</button>
+                    </div>
+                    <form id="semesterForm">
+                        <div class="form-group">
+                            <label><strong>Nama Semester:</strong></label>
+                            <input type="text" id="semesterName" placeholder="Contoh: Semester 1" required>
+                        </div>
+                        <div class="form-group">
+                            <label><strong>Target SKS:</strong></label>
+                            <input type="number" id="semesterSks" placeholder="20" min="1" max="30" required>
+                            <small style="color: #666;">Rekomendasi: 18-24 SKS per semester</small>
+                        </div>
+                        <div class="form-group">
+                            <label><strong>Target IPK:</strong></label>
+                            <input type="number" id="semesterIpk" placeholder="3.50" min="0" max="4" step="0.01">
+                            <small style="color: #666;">Opsional - Target IPK semester ini</small>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn-cancel" id="cancelSemesterBtn">Batal</button>
+                            <button type="submit" class="btn-save"> Simpan Semester</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Goal Confirmation Modal -->
+            <div class="goal-confirmation-modal" id="goalConfirmationModal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>🤖 Konfirmasi Target dari AI</h3>
+                        <button class="modal-close" id="closeGoalConfirmationBtn">×</button>
+                    </div>
+                    <div class="ai-goals-preview" id="aiGoalsPreview">
+                        <!-- Preview goals akan ditampilkan di sini -->
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" id="cancelAiGoalsBtn">Batal</button>
+                        <button type="button" class="btn-save" id="confirmAiGoalsBtn">Tambahkan Target</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Login Required Modal -->
+            
+
+            <!-- Overlay -->
+            <div class="overlay" id="overlay"></div>
+        </div>
+    </div>
+
+    
+    
+    <script type="module" src="acastra.js"></script>
+    <script type="module" src="firebase.js"></script>
+    <script src="global notification.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,2966 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automa - Notifikasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: 'Inter', sans-serif;
+background-color: #f5f7fa;
+color: #333;
+}
+
+.container {
+display: flex;
+min-height: 100vh;
+transition: all 0.3s ease;
+}
+
+/* Sidebar */
+.sidebar {
+width: 250px;
+background-color: #2c2f48;
+height: 100vh;
+position: fixed;
+left: 0;
+top: 0;
+transition: width 0.3s ease;
+z-index: 1000;
+overflow: hidden;
+}
+
+.sidebar.collapsed {
+width: 60px;
+}
+
+.logo {
+display: flex;
+align-items: center;
+padding: 20px;
+border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-toggle {
+background: none;
+border: none;
+color: #fff;
+font-size: 18px;
+cursor: pointer;
+margin-right: 15px;
+padding: 5px;
+border-radius: 4px;
+transition: background-color 0.3s ease;
+}
+
+.sidebar-toggle:hover {
+background-color: rgba(255, 255, 255, 0.1);
+}
+
+.logo-text {
+color: #fff;
+font-size: 20px;
+font-weight: bold;
+white-space: nowrap;
+opacity: 1;
+transition: opacity 0.3s ease;
+}
+
+.sidebar.collapsed .logo-text {
+opacity: 0;
+}
+
+.sidebar nav {
+padding: 20px 0;
+}
+
+.sidebar nav ul {
+list-style: none;
+padding: 0;
+margin: 0;
+}
+
+.sidebar nav li {
+margin-bottom: 5px;
+position: relative;
+}
+
+.sidebar nav a {
+display: flex;
+align-items: center;
+padding: 15px 20px;
+color: rgba(255, 255, 255, 0.7);
+text-decoration: none;
+transition: all 0.3s ease;
+position: relative;
+}
+
+.sidebar nav a:hover {
+background-color: rgba(255, 255, 255, 0.1);
+color: #fff;
+}
+
+.sidebar nav li.active a {
+background: rgba(255,255,255,0.2);
+color: #fff;
+}
+
+.nav-text {
+white-space: nowrap;
+opacity: 1;
+transition: opacity 0.3s ease;
+}
+
+.sidebar.collapsed .nav-text {
+opacity: 0;
+pointer-events: none;
+}
+
+li a i {
+margin-right: 8px;
+width: 20px;
+text-align: center;
+}
+
+.sidebar.collapsed nav a:hover::after {
+content: attr(data-tooltip);
+position: absolute;
+left: 70px;
+top: 50%;
+transform: translateY(-50%);
+background-color: #333;
+color: #fff;
+padding: 8px 12px;
+border-radius: 4px;
+font-size: 14px;
+white-space: nowrap;
+z-index: 1001;
+box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.sidebar.collapsed nav a:hover::before {
+content: '';
+position: absolute;
+left: 65px;
+top: 50%;
+transform: translateY(-50%);
+border: 5px solid transparent;
+border-right-color: #333;
+z-index: 1001;
+}
+
+/* Main Content */
+.main-content {
+flex: 1;
+margin-left: 250px;
+display: flex;
+flex-direction: column;
+transition: margin-left 0.3s ease;
+}
+
+.main-content.sidebar-collapsed {
+margin-left: 60px;
+}
+
+/* Topbar */
+.topbar {
+background: white;
+padding: 20px;
+box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 30px;
+}
+
+.topbar-left {
+display: flex;
+align-items: center;
+gap: 15px;
+font-size: 24px;
+}
+
+.topbar-left span {
+display: flex;
+align-items: center;
+font-weight: 600;
+color: #2c2f48;
+}
+
+.top-icons {
+display: flex;
+align-items: center;
+gap: 15px;
+}
+
+.top-icons input {
+padding: 10px 16px;
+border: 2px solid #e1e5e9;
+border-radius: 8px;
+outline: none;
+transition: border-color 0.3s ease;
+width: 250px;
+}
+
+.top-icons input:focus {
+border-color: #2c2f48;
+}
+
+.notification-badge {
+position: relative;
+cursor: pointer;
+font-size: 18px;
+color: #666;
+padding: 8px;
+border-radius: 50%;
+transition: all 0.3s ease;
+}
+
+.notification-badge:hover {
+background-color: #f0f0f0;
+color: #2c2f48;
+}
+
+.badge-count {
+position: absolute;
+top: -2px;
+right: -2px;
+background: #e74c3c;
+color: white;
+border-radius: 50%;
+min-width: 18px;
+height: 18px;
+font-size: 11px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: bold;
+border: 2px solid white;
+}
+
+.profile-wrapper {
+position: relative;
+}
+
+.profile-icon {
+width: 36px;
+height: 36px;
+border-radius: 50%;
+color: white;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+font-size: 16px;
+transition: all 0.3s ease;
+}
+
+.dropdown-menu {
+position: absolute;
+top: 100%;
+right: 0;
+background: white;
+border-radius: 8px;
+box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+padding: 8px 0;
+min-width: 180px;
+opacity: 0;
+visibility: hidden;
+transform: translateY(-10px);
+transition: all 0.3s ease;
+z-index: 1000;
+}
+
+.profile-wrapper.active .dropdown-menu {
+opacity: 1;
+visibility: visible;
+transform: translateY(0);
+}
+
+.dropdown-menu a {
+display: flex;
+align-items: center;
+padding: 12px 16px;
+color: #333;
+text-decoration: none;
+transition: background-color 0.3s ease;
+}
+
+.dropdown-menu a:hover {
+background-color: #f8f9fa;
+}
+
+.dropdown-menu a i {
+margin-right: 8px;
+width: 16px;
+}
+
+/* Telegram Integration Styles */
+.telegram-settings {
+background: white;
+padding: 25px;
+border-radius: 12px;
+box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+margin-bottom: 20px;
+}
+
+.telegram-header {
+display: flex;
+align-items: center;
+gap: 12px;
+margin-bottom: 20px;
+}
+
+.telegram-icon {
+color: #0088cc;
+font-size: 24px;
+}
+
+.telegram-header h3 {
+font-size: 20px;
+color: #2c2f48;
+margin: 0;
+}
+
+.telegram-setup {
+background: #f8f9fa;
+padding: 20px;
+border-radius: 8px;
+margin-bottom: 20px;
+border-left: 4px solid #0088cc;
+}
+
+.telegram-setup h4 {
+color: #0088cc;
+margin-bottom: 15px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.telegram-steps {
+margin-bottom: 20px;
+}
+
+.telegram-steps ol {
+padding-left: 20px;
+}
+
+.telegram-steps li {
+margin-bottom: 10px;
+line-height: 1.6;
+}
+
+.telegram-steps a {
+color: #0088cc;
+text-decoration: none;
+font-weight: 500;
+}
+
+.telegram-steps a:hover {
+text-decoration: underline;
+}
+
+.telegram-form {
+display: flex;
+flex-direction: column;
+gap: 15px;
+}
+
+.telegram-form label {
+font-weight: 500;
+color: #333;
+}
+
+.telegram-form input {
+padding: 12px 16px;
+border: 2px solid #e1e5e9;
+border-radius: 8px;
+font-size: 14px;
+transition: border-color 0.3s ease;
+}
+
+.telegram-form input:focus {
+outline: none;
+border-color: #0088cc;
+}
+
+.telegram-buttons {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+}
+
+.btn-telegram {
+padding: 10px 20px;
+border: none;
+border-radius: 8px;
+cursor: pointer;
+font-weight: 500;
+font-size: 14px;
+transition: all 0.3s ease;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.btn-telegram.primary {
+background: #0088cc;
+color: white;
+}
+
+.btn-telegram.primary:hover {
+background: #0077b3;
+transform: translateY(-1px);
+}
+
+.btn-telegram.secondary {
+background: #f8f9fa;
+color: #666;
+border: 2px solid #e1e5e9;
+}
+
+.btn-telegram.secondary:hover {
+border-color: #0088cc;
+color: #0088cc;
+}
+
+.btn-telegram:disabled {
+background: #ccc;
+color: #999;
+cursor: not-allowed;
+transform: none;
+}
+
+.telegram-status {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 12px 16px;
+border-radius: 8px;
+font-size: 14px;
+font-weight: 500;
+margin-bottom: 15px;
+}
+
+.telegram-status.connected {
+background: rgba(39, 174, 96, 0.1);
+color: #27ae60;
+border: 1px solid rgba(39, 174, 96, 0.3);
+}
+
+.telegram-status.disconnected {
+background: rgba(231, 76, 60, 0.1);
+color: #e74c3c;
+border: 1px solid rgba(231, 76, 60, 0.3);
+}
+
+.telegram-status.setup {
+background: rgba(243, 156, 18, 0.1);
+color: #f39c12;
+border: 1px solid rgba(243, 156, 18, 0.3);
+}
+
+.telegram-controls {
+display: flex;
+align-items: center;
+gap: 15px;
+flex-wrap: wrap;
+}
+
+.toggle-switch {
+position: relative;
+width: 50px;
+height: 25px;
+background: #ddd;
+border-radius: 25px;
+cursor: pointer;
+transition: background 0.3s ease;
+}
+
+.toggle-switch.active {
+background: #0088cc;
+}
+
+.toggle-slider {
+position: absolute;
+top: 2px;
+left: 2px;
+width: 21px;
+height: 21px;
+background: white;
+border-radius: 50%;
+transition: transform 0.3s ease;
+box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.toggle-switch.active .toggle-slider {
+transform: translateX(25px);
+}
+
+/* Notification Content */
+.notification-content {
+padding: 0 20px 20px 20px;
+flex: 1;
+max-width: 1000px;
+margin: 0 auto;
+width: 100%;
+}
+
+.notification-header {
+background: white;
+padding: 25px;
+border-radius: 12px;
+box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+margin-bottom: 25px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+
+.notification-title-section h1 {
+font-size: 28px;
+font-weight: 700;
+color: #2c2f48;
+margin-bottom: 10px;
+}
+
+.notification-subtitle {
+color: #666;
+font-size: 16px;
+}
+
+.notification-actions {
+display: flex;
+gap: 12px;
+}
+
+.btn {
+padding: 10px 20px;
+border: none;
+border-radius: 8px;
+cursor: pointer;
+font-weight: 500;
+transition: all 0.3s ease;
+text-decoration: none;
+display: inline-flex;
+align-items: center;
+gap: 8px;
+font-size: 14px;
+}
+
+.btn-primary {
+background: #2c2f48;
+color: white;
+}
+
+.btn-primary:hover {
+background: #1e2035;
+transform: translateY(-1px);
+}
+
+.btn-outline {
+background: transparent;
+color: #666;
+border: 2px solid #e1e5e9;
+}
+
+.btn-outline:hover {
+border-color: #2c2f48;
+color: #2c2f48;
+transform: translateY(-1px);
+}
+
+.notification-filters {
+background: white;
+padding: 20px;
+border-radius: 12px;
+box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+margin-bottom: 20px;
+display: flex;
+gap: 12px;
+flex-wrap: wrap;
+}
+
+.filter-btn {
+padding: 12px 20px;
+border: 2px solid #e1e5e9;
+background: white;
+border-radius: 25px;
+cursor: pointer;
+transition: all 0.3s ease;
+font-size: 14px;
+font-weight: 500;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+border-color: #2c2f48;
+background: #2c2f48;
+color: white;
+transform: translateY(-1px);
+}
+
+.notification-list {
+display: flex;
+flex-direction: column;
+gap: 15px;
+}
+
+.notification-item {
+background: white;
+border-radius: 12px;
+box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+transition: all 0.3s ease;
+overflow: hidden;
+position: relative;
+border-left: 4px solid transparent;
+}
+
+.notification-item.unread {
+border-left-color: #2c2f48;
+background: linear-gradient(90deg, rgba(44,47,72,0.02) 0%, white 20%);
+}
+
+.notification-item.read {
+opacity: 0.8;
+background: white;
+border-left-color: #27ae60;
+}
+
+.notification-item:hover {
+transform: translateY(-2px);
+box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+}
+
+.notification-body {
+padding: 25px;
+cursor: pointer;
+position: relative;
+}
+
+.notification-body:hover {
+background-color: rgba(0, 0, 0, 0.02);
+}
+
+.notification-item-header {
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+margin-bottom: 15px;
+gap: 15px;
+}
+
+.notification-title-text {
+flex: 1;
+font-size: 18px;
+font-weight: 600;
+color: #2c2f48;
+margin-bottom: 5px;
+line-height: 1.3;
+}
+
+.notification-actions-header {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.notification-type-badge {
+padding: 6px 12px;
+border-radius: 15px;
+font-size: 12px;
+font-weight: 600;
+text-transform: uppercase;
+background: rgba(44, 47, 72, 0.1);
+color: #2c2f48;
+}
+
+.btn-delete-notification {
+background: none;
+border: none;
+color: #dc3545;
+cursor: pointer;
+padding: 6px;
+border-radius: 4px;
+font-size: 14px;
+opacity: 0.7;
+transition: all 0.3s ease;
+display: flex;
+align-items: center;
+justify-content: center;
+width: 28px;
+height: 28px;
+}
+
+.btn-delete-notification:hover {
+background-color: rgba(220, 53, 69, 0.1);
+opacity: 1;
+transform: scale(1.1);
+}
+
+.notification-message {
+color: #555;
+line-height: 1.7;
+font-size: 15px;
+margin-bottom: 15px;
+}
+
+.notification-time {
+font-size: 14px;
+color: #999;
+font-weight: 500;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.read-indicator {
+color: #27ae60;
+font-size: 12px;
+font-weight: 600;
+}
+
+.empty-state {
+text-align: center;
+padding: 80px 20px;
+color: #666;
+background: white;
+border-radius: 12px;
+box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.empty-state-icon {
+font-size: 64px;
+margin-bottom: 20px;
+opacity: 0.5;
+}
+
+.empty-state h3 {
+font-size: 20px;
+margin-bottom: 10px;
+color: #333;
+}
+
+/* Loading Animation */
+.loading {
+display: flex;
+justify-content: center;
+align-items: center;
+padding: 40px;
+}
+
+.loading-spinner {
+width: 40px;
+height: 40px;
+border: 4px solid #f3f3f3;
+border-top: 4px solid #2c2f48;
+border-radius: 50%;
+animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+0% { transform: rotate(0deg); }
+100% { transform: rotate(360deg); }
+}
+
+/* Toast Notifications */
+.notification-toast {
+position: fixed;
+top: 20px;
+right: 20px;
+max-width: 350px;
+padding: 16px 20px;
+border-radius: 12px;
+color: white;
+box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+z-index: 10000;
+word-wrap: break-word;
+border-left: 4px solid rgba(255,255,255,0.5);
+animation: slideInRight 0.4s ease;
+}
+
+.notification-toast .toast-header {
+font-weight: 600;
+margin-bottom: 8px;
+font-size: 16px;
+}
+
+.notification-toast .toast-message {
+font-size: 14px;
+opacity: 0.9;
+line-height: 1.4;
+}
+
+.notification-toast .toast-close {
+position: absolute;
+top: 8px;
+right: 12px;
+cursor: pointer;
+font-size: 18px;
+opacity: 0.7;
+width: 20px;
+height: 20px;
+display: flex;
+align-items: center;
+justify-content: center;
+border-radius: 50%;
+transition: all 0.3s ease;
+}
+
+.notification-toast .toast-close:hover {
+opacity: 1;
+background-color: rgba(255,255,255,0.2);
+}
+
+@keyframes slideInRight {
+from { transform: translateX(100%); opacity: 0; }
+to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideOutRight {
+from { transform: translateX(0); opacity: 1; }
+to { transform: translateX(100%); opacity: 0; }
+}
+
+/* Responsive Design */
+/* Mobile Menu Overlay - Outside media query */
+.mobile-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.mobile-overlay.active {
+    display: block;
+    opacity: 1;
+}
+
+.mobile-menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: #2c2f48;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 4px;
+    transition: background-color 0.3s ease;
+}
+
+.mobile-menu-btn:hover {
+    background-color: rgba(44, 47, 72, 0.1);
+}
+
+/* Fix scroll issue when sidebar is open */
+body.sidebar-open {
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .notification-content {
+        max-width: 90%;
+        padding: 20px;
+    }
+
+    .topbar-left {
+        font-size: 22px;
+    }
+
+    .top-icons input {
+        width: 220px;
+    }
+
+    .telegram-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .telegram-buttons {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 1024px) {
+    .notification-content {
+        padding: 15px;
+        height: calc(100vh - 120px);
+    }
+
+    .notification-header {
+        padding: 20px;
+    }
+
+    .notification-filters,
+    .telegram-settings {
+        padding: 15px;
+    }
+
+    .notification-body {
+        padding: 15px;
+    }
+
+    .top-icons input {
+        width: 200px;
+    }
+
+    .notification-toast {
+        width: 350px;
+        right: 20px;
+        bottom: 90px;
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        overflow-x: hidden;
+    }
+
+    .container {
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    /* Sidebar responsif */
+    .sidebar {
+        width: 250px;
+        height: 100vh;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        z-index: 2000;
+    }
+
+    .sidebar.collapsed {
+        width: 60px;
+        transform: translateX(0);
+    }
+
+    .sidebar:not(.collapsed) {
+        width: 250px;
+        transform: translateX(0);
+    }
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    /* Main content adjustments */
+    .main-content {
+        margin-left: 60px;
+        width: calc(100% - 60px);
+        transition: margin-left 0.3s ease, width 0.3s ease;
+    }
+
+    .sidebar:not(.collapsed) ~ .main-content {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    /* Mobile overlay */
+    .mobile-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1999;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .mobile-overlay.active {
+        display: block;
+        opacity: 1;
+    }
+
+    /* Fix scroll issue when sidebar is open */
+    body.sidebar-open {
+        overflow: hidden;
+        position: fixed;
+        width: 100%;
+    }
+
+    /* Main content scroll fix */
+    .main-content {
+        overflow-y: auto;
+        height: 100vh;
+    }
+
+    .notification-content {
+        overflow-y: auto;
+        height: calc(100vh - 140px);
+    }
+
+    /* Topbar adjustments */
+    .topbar {
+        padding: 15px;
+        flex-direction: row;
+        gap: 10px;
+    }
+
+    .topbar-left {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .topbar span {
+        font-size: 18px;
+    }
+
+    .top-icons {
+        gap: 10px;
+    }
+
+    .top-icons input {
+        width: 120px;
+        padding: 6px 10px;
+        font-size: 13px;
+    }
+
+    .icon {
+        font-size: 18px;
+    }
+
+    /* Notification content */
+    .notification-content {
+        padding: 10px;
+        height: calc(100vh - 140px);
+    }
+
+    /* Notification header */
+    .notification-header {
+        padding: 15px;
+        flex-direction: column;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .notification-title-section h1 {
+        font-size: 18px;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+
+    .notification-subtitle {
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .notification-actions {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 15px;
+        gap: 8px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        font-size: 13px;
+    }
+
+    /* Notification filters */
+    .notification-filters {
+        padding: 15px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+
+    /* Notification items */
+    .notification-item {
+        margin-bottom: 8px;
+    }
+
+    .notification-body {
+        padding: 20px;
+    }
+
+    .notification-item-header {
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .notification-title-text {
+        font-size: 13px;
+    }
+
+    .notification-type-badge {
+        font-size: 9px;
+        padding: 2px 5px;
+    }
+
+    .notification-message {
+        font-size: 11px;
+    }
+
+    .notification-time {
+        font-size: 11px;
+        gap: 8px;
+    }
+
+    .btn-delete-notification {
+        padding: 3px 6px;
+        font-size: 10px;
+    }
+
+    /* Telegram settings */
+    .telegram-settings {
+        padding: 15px;
+    }
+
+    .telegram-header h3 {
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+
+    .telegram-form {
+        margin-bottom: 15px;
+    }
+
+    .telegram-form label {
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .telegram-form input {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    .telegram-buttons {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .btn-telegram {
+        padding: 12px;
+        font-size: 13px;
+    }
+
+    .telegram-controls {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    /* Toast notifications */
+    .notification-toast {
+        width: calc(100% - 40px);
+        max-width: 350px;
+        height: 70vh;
+        max-height: 450px;
+        right: 20px;
+        bottom: 80px;
+    }
+
+    .toast-header {
+        padding: 15px;
+        font-size: 14px;
+    }
+
+    .toast-message {
+        padding: 15px;
+        gap: 12px;
+        font-size: 13px;
+    }
+
+    /* Empty states */
+    .empty-state {
+        padding: 20px 10px;
+    }
+
+    .empty-state-icon {
+        font-size: 30px;
+        margin-bottom: 12px;
+    }
+
+    .empty-state h3 {
+        font-size: 16px;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Extra small screens */
+    .sidebar:not(.collapsed) {
+        width: 220px;
+    }
+
+    .topbar {
+        padding: 12px;
+    }
+
+    .topbar span {
+        font-size: 16px;
+    }
+
+    .top-icons input {
+        width: 100px;
+        padding: 5px 8px;
+        font-size: 12px;
+    }
+
+    .notification-content {
+        padding: 8px;
+        height: calc(100vh - 120px);
+    }
+
+    .notification-header,
+    .notification-filters,
+    .telegram-settings {
+        padding: 12px;
+    }
+
+    .notification-header {
+        gap: 10px;
+    }
+
+    .notification-title-section h1 {
+        font-size: 16px;
+    }
+
+    .notification-subtitle {
+        font-size: 13px;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        font-size: 12px;
+    }
+
+    .filter-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .notification-filters {
+        gap: 6px;
+    }
+
+    .notification-item {
+        margin-bottom: 6px;
+    }
+
+    .notification-body {
+        padding: 8px;
+        margin-bottom: 6px;
+    }
+
+    .notification-title-text {
+        font-size: 12px;
+    }
+
+    .notification-type-badge {
+        font-size: 8px;
+        padding: 1px 4px;
+    }
+
+    .notification-message {
+        font-size: 10px;
+    }
+
+    .notification-time {
+        font-size: 10px;
+        gap: 6px;
+    }
+
+    .btn-delete-notification {
+        padding: 2px 5px;
+        font-size: 9px;
+    }
+
+    .telegram-header h3 {
+        font-size: 14px;
+    }
+
+    .telegram-form input {
+        padding: 8px;
+        font-size: 12px;
+    }
+
+    .btn-telegram {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .notification-toast {
+        width: calc(100% - 30px);
+        height: 65vh;
+        max-height: 400px;
+        right: 15px;
+        bottom: 70px;
+        border-radius: 15px;
+    }
+
+    .empty-state {
+        padding: 15px 8px;
+    }
+
+    .empty-state-icon {
+        font-size: 25px;
+        margin-bottom: 10px;
+    }
+
+    .empty-state h3 {
+        font-size: 14px;
+        margin-bottom: 6px;
+    }
+
+    .empty-state p {
+        font-size: 12px;
+    }
+}
+
+/* Landscape orientation adjustments */
+@media (max-width: 768px) and (orientation: landscape) {
+    .notification-content {
+        height: calc(100vh - 100px);
+    }
+
+    .notification-header {
+        min-height: 80px;
+    }
+
+    .notification-filters {
+        min-height: 60px;
+    }
+
+    .notification-toast {
+        height: 60vh;
+        max-height: 350px;
+    }
+}
+
+/* Extra small devices */
+@media (max-width: 360px) {
+    .sidebar:not(.collapsed) {
+        width: 200px;
+    }
+
+    .notification-content {
+        padding: 5px;
+    }
+
+    .notification-header,
+    .notification-filters,
+    .telegram-settings {
+        padding: 10px;
+    }
+
+    .notification-toast {
+        width: calc(100% - 20px);
+        right: 10px;
+    }
+}
+
+/* Utility classes for responsive behavior */
+.mobile-only {
+    display: none;
+}
+
+.desktop-only {
+    display: block;
+}
+
+@media (max-width: 768px) {
+    .mobile-only {
+        display: block;
+    }
+    
+    .desktop-only {
+        display: none;
+    }
+}
+
+/* Loading and transition improvements for mobile */
+@media (max-width: 768px) {
+    .loading {
+        padding: 15px;
+        border-radius: 8px;
+    }
+
+    .loading-spinner {
+        width: 20px;
+        height: 20px;
+        border-width: 2px;
+    }
+
+    /* Smoother transitions on mobile */
+    * {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .sidebar,
+    .main-content,
+    .notification-toast,
+    .telegram-settings {
+        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<aside class="sidebar" id="sidebar">
+<div class="logo">
+<button class="sidebar-toggle" id="toggleBtn" onclick="toggleSidebar()">☰</button>
+<span class="logo-text">⚡Automa</span>
+</div>
+<nav>
+<ul>
+<li>
+<a href="index.html" data-tooltip="Beranda">
+<i class="fas fa-home"></i>
+<span class="nav-text">Beranda</span>
+</a>
+</li>
+<li>
+<a href="planner.html" data-tooltip="Planner">
+<i class="fas fa-calendar-alt"></i>
+<span class="nav-text">Rencana</span>
+</a>
+</li>
+<li>
+<a href="task.html" data-tooltip="Task">
+<i class="fas fa-tasks"></i>
+<span class="nav-text">Tugas</span>
+</a>
+</li>
+<li>
+<a href="productivity.html" data-tooltip="Productivity">
+<i class="fas fa-chart-line"></i>
+<span class="nav-text">Produktivitas</span>
+</a>
+</li>
+<li>
+<a href="academicstrategy.html" data-tooltip="Academic Progress">
+<i class="fas fa-graduation-cap"></i>
+<span class="nav-text">Strategi Akademik</span>
+</a>
+</li>
+</ul>
+</nav>
+</aside>
+
+<main class="main-content" id="mainContent">
+<header class="topbar">
+<div class="topbar-left">
+<span>Notifikasi</span>
+</div>
+<div class="top-icons">
+<input type="text" id="searchInput" placeholder="Cari notifikasi..." />
+<div class="notification-badge">
+<i class="fa-solid fa-bell fa-xl" style="color: #2c2f48;"></i>
+<span class="badge-count" id="notificationCount" style="display: none;">0</span>
+</div>
+
+<!-- Ikon Profil + Dropdown -->
+<div class="profile-wrapper" id="profileWrapper">
+<span class="profile-icon" id="profileIcon"><i class="fa-solid fa-user fa-xl" style="color: #2c2f48;"></i></span>
+<div class="dropdown-menu" id="profileDropdown">
+<a href="login.html">
+<i class="fa-regular fa-user"></i> Daftar/Masuk
+</a>
+</div>
+</div>
+</div>
+</header>
+
+<div class="notification-content">
+<div class="notification-header">
+<div class="notification-title-section">
+<h1>Pusat Notifikasi</h1>
+<p class="notification-subtitle">Update terbaru dari sistem Automa</p>
+</div>
+<div class="notification-actions">
+<button class="btn btn-outline" id="markAllReadBtn">
+<i class="fas fa-check-double"></i> Tandai Semua Dibaca
+</button>
+<button class="btn btn-primary" id="clearAllBtn">
+<i class="fas fa-trash-alt"></i> Hapus Semua
+</button>
+</div>
+</div>
+
+<!-- Telegram Integration Panel -->
+<div class="telegram-settings">
+<div class="telegram-header">
+<i class="fab fa-telegram telegram-icon"></i>
+<h3>Integrasi Telegram</h3>
+</div>
+
+<div class="telegram-status" id="telegramStatus">
+<i class="fas fa-circle"></i>
+<span>Status: Belum Dikonfigurasi</span>
+</div>
+
+<!-- Setup Form -->
+<div class="telegram-setup" id="telegramSetup">
+<h4><i class="fas fa-cog"></i> Setup Telegram Bot</h4>
+
+<div class="telegram-steps">
+<ol>
+<li>Buka Telegram dan cari bot <strong>@UserInfoToBot</strong></li>
+<li>Ketik <code>/start</code> untuk mendapatkan <strong>Chat ID</strong> Anda</li>
+<li>Salin Chat ID dan masukkan ke form di bawah</li>
+<li>Klik "Simpan & Test Koneksi" untuk mengaktifkan notifikasi</li>
+</ol>
+<p style="margin-top: 10px; color: #666; font-size: 13px;">
+💡 <strong>Tips:</strong> Chat ID biasanya berupa angka seperti: 123456789
+</p>
+</div>
+
+<div class="telegram-form">
+<label for="chatIdInput">Telegram Chat ID:</label>
+<input type="text" id="chatIdInput" placeholder="Masukkan Chat ID dari @UserInfoToBot" />
+<div class="telegram-buttons">
+<button class="btn-telegram primary" id="saveTelegramBtn">
+<i class="fas fa-save"></i> Simpan & Test Koneksi
+</button>
+<button class="btn-telegram secondary" id="testTelegramBtn" disabled>
+<i class="fas fa-paper-plane"></i> Test Notifikasi
+</button>
+</div>
+</div>
+</div>
+
+<!-- Controls -->
+<div class="telegram-controls" id="telegramControls" style="display: none;">
+<div style="display: flex; align-items: center; gap: 15px;">
+<label style="font-weight: 500;">Kirim notifikasi ke Telegram:</label>
+<div class="toggle-switch" id="telegramToggle">
+<div class="toggle-slider"></div>
+</div>
+</div>
+<button class="btn-telegram primary" id="testNotificationBtn">
+<i class="fas fa-paper-plane"></i> Test Notifikasi
+</button>
+</div>
+
+<p style="font-size: 14px; color: #666; margin-top: 15px;">
+<i class="fas fa-info-circle"></i> Aktifkan untuk mendapatkan notifikasi penting langsung di Telegram Anda
+</p>
+</div>
+
+<div class="notification-filters">
+<button class="filter-btn active" data-filter="all">
+<i class="fas fa-list"></i> Semua Notifikasi
+</button>
+<button class="filter-btn" data-filter="unread">
+<i class="fas fa-envelope"></i> Belum Dibaca
+</button>
+<button class="filter-btn" data-filter="read">
+<i class="fas fa-envelope-open"></i> Sudah Dibaca
+</button>
+</div>
+
+<div id="loadingState" class="loading">
+<div class="loading-spinner"></div>
+</div>
+
+<div class="notification-list" id="notificationList" style="display: none;">
+<!-- Notification items will be populated by JavaScript -->
+</div>
+
+<div class="empty-state" id="emptyState" style="display: none;">
+<div class="empty-state-icon"><i class="fas fa-bell"></i></div>
+<h3>Tidak ada notifikasi</h3>
+<p>Belum ada notifikasi terbaru untuk Anda</p>
+</div>
+</div>
+</main>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+// Firebase
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+import { getFirestore, collection, query, where, getDocs, doc, updateDoc, deleteDoc, addDoc, Timestamp, orderBy, writeBatch, onSnapshot, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+// Firebase configuration
+const firebaseConfig = {
+apiKey: "AIzaSyDgdx_42uCRbr3xSU_hxjhMdBTo1clpbBI",
+authDomain: "automa-da9ed.firebaseapp.com",
+projectId: "automa-da9ed",
+storageBucket: "automa-da9ed.appspot.com",
+messagingSenderId: "198017098969",
+appId: "1:198017098969:web:6ce139413d4f56961bcac8",
+measurementId: "G-2L7MF8C2PW"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// Telegram Configuration
+const TELEGRAM_CONFIG = {
+BOT_TOKEN: '8476390301:AAENrZyB4MTVITKbuP07NDILbq0LzJIJtjo',
+API_URL: 'https://api.telegram.org/bot'
+};
+
+
+// Global variables
+let sidebarOpen = true;
+let currentUser = null;
+let currentFilter = 'all';
+let allNotifications = [];
+let telegramChatId = null;
+let telegramEnabled = false;
+
+// Telegram Integration Class
+class TelegramIntegration {
+constructor() {
+this.chatId = null;
+this.enabled = false;
+this.isConnected = false;
+this.init();
+}
+
+init() {
+this.setupEventListeners();
+}
+
+setupEventListeners() {
+const saveTelegramBtn = document.getElementById('saveTelegramBtn');
+const testTelegramBtn = document.getElementById('testTelegramBtn');
+const testNotificationBtn = document.getElementById('testNotificationBtn');
+const telegramToggle = document.getElementById('telegramToggle');
+const chatIdInput = document.getElementById('chatIdInput');
+
+if (saveTelegramBtn) {
+saveTelegramBtn.addEventListener('click', () => {
+this.saveChatId();
+});
+}
+
+if (testTelegramBtn) {
+testTelegramBtn.addEventListener('click', () => {
+this.sendTestMessage();
+});
+}
+
+if (testNotificationBtn) {
+testNotificationBtn.addEventListener('click', () => {
+this.sendTestMessage();
+});
+}
+
+if (telegramToggle) {
+telegramToggle.addEventListener('click', () => {
+this.toggleNotifications();
+});
+}
+
+if (chatIdInput) {
+chatIdInput.addEventListener('input', () => {
+this.validateInput();
+});
+}
+}
+
+async loadUserSettings() {
+if (!currentUser) return;
+
+try {
+const userDoc = await getDoc(doc(db, 'user', currentUser.uid));
+if (userDoc.exists()) {
+const data = userDoc.data();
+this.chatId = data.telegram_chat_id || null;
+this.enabled = data.telegram_enabled || false;
+telegramChatId = this.chatId;
+telegramEnabled = this.enabled;
+}
+await this.updateUI();
+} catch (error) {
+console.error("Error loading Telegram settings:", error);
+}
+}
+
+async saveChatId() {
+const chatIdInput = document.getElementById('chatIdInput');
+const saveTelegramBtn = document.getElementById('saveTelegramBtn');
+
+if (!chatIdInput || !currentUser) return;
+
+const inputChatId = chatIdInput.value.trim();
+if (!inputChatId) {
+notificationManager.showToast('Error', 'Mohon masukkan Chat ID Telegram', 'error');
+return;
+}
+
+// Validate chat ID format (should be numeric)
+if (!/^\d+$/.test(inputChatId)) {
+notificationManager.showToast('Error', 'Chat ID harus berupa angka. Dapatkan dari @AutomahasiswaBOT', 'error');
+return;
+}
+
+saveTelegramBtn.disabled = true;
+saveTelegramBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+
+try {
+// Save to Firestore
+await setDoc(doc(db, 'user', currentUser.uid), {
+telegram_chat_id: inputChatId,
+telegram_enabled: true,
+updated_at: Timestamp.now()
+}, { merge: true });
+
+this.chatId = inputChatId;
+this.enabled = true;
+telegramChatId = inputChatId;
+telegramEnabled = true;
+
+// Test connection
+const testResult = await this.testConnection();
+if (testResult) {
+notificationManager.showToast('Berhasil', 'Telegram berhasil dikonfigurasi dan ditest!', 'success');
+await this.updateUI();
+} else {
+notificationManager.showToast('Warning', 'Tersimpan, tapi test koneksi gagal. Periksa Chat ID Anda.', 'warning');
+}
+
+} catch (error) {
+console.error("Error saving Telegram settings:", error);
+notificationManager.showToast('Error', 'Gagal menyimpan pengaturan Telegram', 'error');
+} finally {
+saveTelegramBtn.disabled = false;
+saveTelegramBtn.innerHTML = '<i class="fas fa-save"></i> Simpan & Test Koneksi';
+}
+}
+
+async toggleNotifications() {
+if (!this.chatId) {
+notificationManager.showToast('Error', 'Mohon setup Chat ID terlebih dahulu', 'error');
+return;
+}
+
+this.enabled = !this.enabled;
+telegramEnabled = this.enabled;
+
+try {
+await setDoc(doc(db, 'user', currentUser.uid), {
+telegram_chat_id: "123456789",
+telegram_enabled: this.enabled,
+updated_at: Timestamp.now()
+}, { merge: true });
+
+this.updateUI();
+const status = this.enabled ? 'diaktifkan' : 'dinonaktifkan';
+notificationManager.showToast('Berhasil', `Notifikasi Telegram ${status}`, 'success');
+
+} catch (error) {
+console.error("Error updating Telegram settings:", error);
+notificationManager.showToast('Error', 'Gagal mengupdate pengaturan', 'error');
+}
+}
+
+validateInput() {
+const chatIdInput = document.getElementById('chatIdInput');
+const saveTelegramBtn = document.getElementById('saveTelegramBtn');
+
+if (chatIdInput && saveTelegramBtn) {
+const value = chatIdInput.value.trim();
+saveTelegramBtn.disabled = !value || !/^\d+$/.test(value);
+}
+}
+
+async testConnection() {
+if (!this.chatId) return false;
+
+try {
+const response = await fetch(`${TELEGRAM_CONFIG.API_URL}${TELEGRAM_CONFIG.BOT_TOKEN}/sendMessage`, {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+},
+body: JSON.stringify({
+chat_id: this.chatId,
+text: '🎯 Test koneksi berhasil! Bot Automa siap mengirim notifikasi.',
+parse_mode: 'Markdown'
+})
+});
+
+const data = await response.json();
+this.isConnected = data.ok;
+
+if (!data.ok) {
+console.error('Telegram API error:', data);
+if (data.error_code === 400) {
+notificationManager.showToast('Error', 'Chat ID tidak valid. Periksa kembali Chat ID dari @AutomahasiswaBOT', 'error');
+}
+}
+
+return this.isConnected;
+} catch (error) {
+console.error('Error testing Telegram connection:', error);
+this.isConnected = false;
+return false;
+}
+}
+
+async sendTestMessage() {
+if (!this.enabled || !this.chatId) {
+notificationManager.showToast('Error', 'Telegram belum dikonfigurasi atau diaktifkan', 'error');
+return;
+}
+
+const message = `🔔 *Test Notifikasi Automa*\n\n` +
+`Halo! Ini adalah test notifikasi dari sistem Automa.\n\n` +
+`✅ Integrasi Telegram berhasil!\n` +
+`📅 Waktu: ${new Date().toLocaleString('id-ID')}\n\n` +
+`Sekarang Anda akan menerima notifikasi penting langsung di Telegram.`;
+
+const success = await this.sendMessage(message);
+
+if (success) {
+notificationManager.showToast('Berhasil', 'Test notifikasi Telegram berhasil dikirim!', 'success');
+} else {
+notificationManager.showToast('Error', 'Gagal mengirim test notifikasi', 'error');
+}
+}
+
+async sendMessage(message) {
+if (!this.enabled || !this.chatId) {
+return false;
+}
+
+try {
+const response = await fetch(`${TELEGRAM_CONFIG.API_URL}${TELEGRAM_CONFIG.BOT_TOKEN}/sendMessage`, {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+},
+body: JSON.stringify({
+chat_id: this.chatId,
+text: message,
+parse_mode: 'Markdown',
+disable_web_page_preview: true
+})
+});
+
+const data = await response.json();
+
+if (data.ok) {
+console.log('✅ Telegram message sent successfully');
+return true;
+} else {
+console.error('❌ Telegram API error:', data);
+return false;
+}
+} catch (error) {
+console.error('❌ Error sending Telegram message:', error);
+return false;
+}
+}
+
+async sendNotification(title, message, type = 'info') {
+if (!this.enabled || !this.chatId) {
+return false;
+}
+
+const typeEmojis = {
+'urgent': '🚨',
+'warning': '⚠️',
+'reminder': '⏰',
+'success': '✅',
+'info': 'ℹ️',
+'error': '❌'
+};
+
+const emoji = typeEmojis[type] || 'ℹ️';
+const typeLabels = {
+'urgent': 'URGENT',
+'warning': 'PERINGATAN',
+'reminder': 'PENGINGAT',
+'success': 'BERHASIL',
+'info': 'INFO',
+'error': 'ERROR'
+};
+
+const typeLabel = typeLabels[type] || 'INFO';
+
+const telegramMessage = `${emoji} *${typeLabel}*\n\n` +
+`*${title}*\n\n` +
+`${message}\n\n` +
+`📱 Automa System\n` +
+`📅 ${new Date().toLocaleString('id-ID')}`;
+
+return await this.sendMessage(telegramMessage);
+}
+
+async updateUI() {
+const telegramStatus = document.getElementById('telegramStatus');
+const telegramSetup = document.getElementById('telegramSetup');
+const telegramControls = document.getElementById('telegramControls');
+const telegramToggle = document.getElementById('telegramToggle');
+const testTelegramBtn = document.getElementById('testTelegramBtn');
+const chatIdInput = document.getElementById('chatIdInput');
+
+if (this.chatId) {
+// Chat ID configured
+if (telegramStatus) {
+if (this.enabled) {
+telegramStatus.className = 'telegram-status connected';
+telegramStatus.innerHTML = '<i class="fas fa-circle"></i><span>Status: Aktif & Terhubung</span>';
+} else {
+telegramStatus.className = 'telegram-status disconnected';
+telegramStatus.innerHTML = '<i class="fas fa-circle"></i><span>Status: Tersimpan, Tidak Aktif</span>';
+}
+}
+
+if (telegramSetup) telegramSetup.style.display = 'none';
+if (telegramControls) telegramControls.style.display = 'flex';
+
+if (telegramToggle) {
+if (this.enabled) {
+telegramToggle.classList.add('active');
+} else {
+telegramToggle.classList.remove('active');
+}
+}
+
+if (chatIdInput) {
+chatIdInput.value = this.chatId;
+}
+
+} else {
+// Not configured yet
+if (telegramStatus) {
+telegramStatus.className = 'telegram-status setup';
+telegramStatus.innerHTML = '<i class="fas fa-circle"></i><span>Status: Belum Dikonfigurasi</span>';
+}
+
+if (telegramSetup) telegramSetup.style.display = 'block';
+if (telegramControls) telegramControls.style.display = 'none';
+}
+
+if (testTelegramBtn) {
+testTelegramBtn.disabled = !this.chatId;
+}
+}
+}
+
+// Notification System Class (Enhanced)
+class NotificationManager {
+constructor() {
+this.notifications = [];
+this.tasks = [];
+this.checkInterval = null;
+this.taskListeners = [];
+this.plannerListeners = [];
+this.telegramIntegration = new TelegramIntegration();
+}
+
+async init() {
+if (currentUser) {
+await this.telegramIntegration.loadUserSettings();
+await this.loadNotifications();
+await this.loadTasksAndStartListeners();
+await this.checkAndCreateNotificationsForPastDueItems();
+this.startNotificationChecker();
+this.renderNotifications();
+this.updateNotificationCount();
+} else {
+this.showEmptyState();
+}
+}
+
+cleanup() {
+// Stop all listeners
+this.taskListeners.forEach(unsubscribe => unsubscribe());
+this.plannerListeners.forEach(unsubscribe => unsubscribe());
+this.taskListeners = [];
+this.plannerListeners = [];
+
+// Clear interval
+if (this.checkInterval) {
+clearInterval(this.checkInterval);
+this.checkInterval = null;
+}
+}
+
+async loadNotifications() {
+if (!currentUser) {
+this.notifications = [];
+this.updateNotificationCount();
+this.renderNotifications();
+return;
+}
+
+try {
+const q = query(
+collection(db, "notifications"),
+where("user_id", "==", currentUser.uid),
+orderBy("created_at", "desc")
+);
+const querySnapshot = await getDocs(q);
+
+this.notifications = querySnapshot.docs.map(doc => ({
+id: doc.id,
+...doc.data(),
+created_at: doc.data().created_at?.toDate() || new Date()
+}));
+
+allNotifications = [...this.notifications];
+this.updateNotificationCount();
+this.renderNotifications();
+} catch (error) {
+console.error("Error loading notifications:", error);
+this.notifications = [];
+this.updateNotificationCount();
+this.renderNotifications();
+}
+}
+
+async loadTasksAndStartListeners() {
+try {
+await this.loadTasks();
+this.startTaskListeners();
+} catch (error) {
+console.error("Error loading tasks:", error);
+this.tasks = [];
+}
+}
+
+async loadTasks() {
+try {
+const allItems = [];
+
+// Load tasks
+const taskQuery = query(
+collection(db, "task"),
+where("user_id", "==", currentUser.uid)
+);
+const taskSnapshot = await getDocs(taskQuery);
+taskSnapshot.docs.forEach(doc => {
+const data = doc.data();
+allItems.push({
+id: doc.id,
+type: 'task',
+title: data.title,
+deadline: data.day?.toDate(),
+is_completed: data.is_completed || false,
+created_at: data.created_at?.toDate(),
+priority: data.priority,
+notificationState: data.notificationState || {} // Load existing notification state
+});
+});
+
+// Load planner items
+const plannerQuery = query(
+collection(db, "planner"),
+where("user_id", "==", currentUser.uid)
+);
+const plannerSnapshot = await getDocs(plannerQuery);
+plannerSnapshot.docs.forEach(doc => {
+const data = doc.data();
+let deadline = null;
+if (data.date && data.time) {
+const dateTimeStr = `${data.date}T${data.time}:00`;
+deadline = new Date(dateTimeStr);
+}
+allItems.push({
+id: doc.id,
+type: 'planner',
+title: data.title,
+deadline: deadline,
+is_completed: data.completed || false,
+created_at: data.created_at?.toDate(),
+priority: data.priority,
+category: data.category,
+notificationState: data.notificationState || {} // Load existing notification state
+});
+});
+
+this.tasks = allItems;
+
+} catch (error) {
+console.error("Error loading tasks and planner items:", error);
+this.tasks = [];
+}
+}
+
+startTaskListeners() {
+// Listen for task changes
+const taskQuery = query(
+collection(db, "task"),
+where("user_id", "==", currentUser.uid)
+);
+
+const taskUnsubscribe = onSnapshot(taskQuery, (snapshot) => {
+snapshot.docChanges().forEach((change) => {
+const data = change.doc.data();
+const taskItem = {
+id: change.doc.id,
+type: 'task',
+title: data.title,
+deadline: data.day?.toDate(),
+is_completed: data.is_completed || false,
+created_at: data.created_at?.toDate(),
+priority: data.priority
+};
+
+if (change.type === "added") {
+this.handleTaskAdded(taskItem);
+} else if (change.type === "modified") {
+this.handleTaskModified(taskItem);
+} else if (change.type === "removed") {
+this.handleTaskRemoved(change.doc.id);
+}
+});
+});
+
+this.taskListeners.push(taskUnsubscribe);
+
+// Listen for planner changes
+const plannerQuery = query(
+collection(db, "planner"),
+where("user_id", "==", currentUser.uid)
+);
+
+const plannerUnsubscribe = onSnapshot(plannerQuery, (snapshot) => {
+snapshot.docChanges().forEach((change) => {
+const data = change.doc.data();
+let deadline = null;
+if (data.date && data.time) {
+const dateTimeStr = `${data.date}T${data.time}:00`;
+deadline = new Date(dateTimeStr);
+}
+const plannerItem = {
+id: change.doc.id,
+type: 'planner',
+title: data.title,
+deadline: deadline,
+is_completed: data.completed || false,
+created_at: data.created_at?.toDate(),
+priority: data.priority,
+category: data.category
+};
+
+if (change.type === "added") {
+this.handleTaskAdded(plannerItem);
+} else if (change.type === "modified") {
+this.handleTaskModified(plannerItem);
+} else if (change.type === "removed") {
+this.handleTaskRemoved(change.doc.id);
+}
+});
+});
+
+this.plannerListeners.push(plannerUnsubscribe);
+}
+
+handleTaskAdded(taskItem) {
+// Add to local tasks array
+const existingIndex = this.tasks.findIndex(t => t.id === taskItem.id);
+if (existingIndex === -1) {
+this.tasks.push(taskItem);
+}
+}
+
+async handleTaskModified(taskItem) {
+// Update local tasks array
+const existingIndex = this.tasks.findIndex(t => t.id === taskItem.id);
+const oldTask = existingIndex !== -1 ? this.tasks[existingIndex] : null;
+
+if (existingIndex !== -1) {
+this.tasks[existingIndex] = taskItem;
+} else {
+this.tasks.push(taskItem);
+}
+
+// Handle completion status change
+if (oldTask && !oldTask.is_completed && taskItem.is_completed) {
+await this.handleTaskCompletion(taskItem.id, taskItem.title, true);
+}
+}
+
+async handleTaskRemoved(taskId) {
+// Remove from local tasks array
+this.tasks = this.tasks.filter(t => t.id !== taskId);
+
+// Handle notifications for removed tasks
+await this.handleTaskDeletion(taskId);
+}
+
+async handleTaskDeletion(taskId) {
+try {
+// Find all notifications related to this task
+const relatedNotifications = this.notifications.filter(n => n.task_id === taskId);
+
+if (relatedNotifications.length > 0) {
+// Delete all related notifications from database
+const batch = writeBatch(db);
+
+relatedNotifications.forEach(notification => {
+const notificationRef = doc(db, "notifications", notification.id);
+batch.delete(notificationRef);
+});
+
+await batch.commit();
+
+// Remove from local arrays
+this.notifications = this.notifications.filter(n => n.task_id !== taskId);
+allNotifications = allNotifications.filter(n => n.task_id !== taskId);
+
+this.renderNotifications();
+this.updateNotificationCount();
+}
+} catch (error) {
+console.error("Error handling task deletion:", error);
+}
+}
+
+async checkAndCreateNotificationsForPastDueItems() {
+const now = new Date();
+const existingNotificationTaskIds = new Set(this.notifications.map(n => n.task_id));
+
+for (const item of this.tasks) {
+if (item.is_completed || existingNotificationTaskIds.has(item.id)) {
+continue;
+}
+
+if (item.deadline && item.deadline < now) {
+const title = `${item.type === 'task' ? 'Tugas' : 'Kegiatan'} Terlewat: ${item.title}`;
+const message = `${item.type === 'task' ? 'Tugas' : 'Kegiatan'} "${item.title}" sudah terlewat pada ${item.deadline.toLocaleString('id-ID')}. Selesaikan sekarang juga!`;
+
+await this.createNotification(item.id, title, message, 'urgent');
+}
+}
+}
+
+showEmptyState() {
+const loadingState = document.getElementById('loadingState');
+const notificationList = document.getElementById('notificationList');
+const emptyState = document.getElementById('emptyState');
+
+loadingState.style.display = 'none';
+notificationList.style.display = 'none';
+emptyState.style.display = 'block';
+
+const notificationCount = document.getElementById('notificationCount');
+if (notificationCount) {
+notificationCount.textContent = '0';
+notificationCount.style.display = 'none';
+}
+}
+
+async createNotification(taskId, title, message, type = 'reminder') {
+if (!currentUser) return;
+
+const notificationData = {
+user_id: currentUser.uid,
+task_id: taskId,
+title: title,
+message: message,
+type: type,
+is_read: false,
+created_at: Timestamp.now(),
+updated_at: Timestamp.now()
+};
+
+try {
+const docRef = await addDoc(collection(db, "notifications"), notificationData);
+
+const newNotification = {
+id: docRef.id,
+...notificationData,
+created_at: new Date(),
+updated_at: new Date()
+};
+
+this.notifications.unshift(newNotification);
+allNotifications.unshift(newNotification);
+this.updateNotificationCount();
+this.renderNotifications();
+
+this.showToast(title, message, type);
+
+// Send to Telegram if enabled and important
+if (telegramEnabled && (type === 'urgent' || type === 'warning')) {
+await this.telegramIntegration.sendNotification(title, message, type);
+}
+
+return newNotification;
+} catch (error) {
+console.error("Error creating notification:", error);
+}
+}
+
+showToast(title, message, type) {
+const toast = document.createElement('div');
+toast.className = `notification-toast type-${type}`;
+toast.style.background = this.getTypeColor(type);
+
+toast.innerHTML = `
+<div class="toast-header">${title}</div>
+<div class="toast-message">${message}</div>
+<div class="toast-close" onclick="this.parentElement.remove()">×</div>
+`;
+
+document.body.appendChild(toast);
+
+setTimeout(() => {
+if (toast.parentNode) {
+toast.style.animation = 'slideOutRight 0.4s ease';
+setTimeout(() => {
+if (toast.parentNode) {
+toast.parentNode.removeChild(toast);
+}
+}, 400);
+}
+}, type === 'urgent' ? 10000 : 6000);
+}
+
+getTypeColor(type) {
+const colors = {
+'urgent': '#e74c3c',
+'warning': '#f39c12',
+'reminder': '#4a90e2',
+'success': '#27ae60',
+'info': '#2c2f48',
+'error': '#e74c3c'
+};
+return colors[type] || colors.info;
+}
+
+startNotificationChecker() {
+if (this.checkInterval) {
+clearInterval(this.checkInterval);
+}
+
+this.checkTaskNotifications();
+
+this.checkInterval = setInterval(() => {
+this.checkTaskNotifications();
+}, 5 * 60 * 1000);
+}
+
+async checkTaskNotifications() {
+if (!currentUser || !this.tasks.length) return;
+
+const now = new Date();
+
+for (const item of this.tasks) {
+const deadline = item.deadline;
+// Skip if no deadline or task is completed
+if (!deadline || item.is_completed) continue;
+
+// Get notification state from Firestore or set default
+// Pastikan state notifikasi selalu ada & merge dengan default
+const defaultState = {
+  notif_3days: false,
+  notif_1day: false,
+  notif_3hours: false,
+  notif_1hour: false,
+  notif_15minutes: false,
+  notif_expired: false
+};
+
+// kalau Firestore kosong/null → pakai default
+item.notificationState = { ...defaultState, ...item.notificationState };
+
+const timeDiff = deadline - now;
+const hoursUntilDeadline = timeDiff / (1000 * 60 * 60);
+const daysUntilDeadline = timeDiff / (1000 * 60 * 60 * 24);
+const minutesUntilDeadline = timeDiff / (1000 * 60);
+
+const isTask = item.type === 'task';
+const itemType = isTask ? 'tugas' : 'kegiatan';
+const itemTitle = item.title;
+const priorityEmoji = this.getPriorityEmoji(item.priority);
+const categoryInfo = item.category ? ` (${item.category})` : '';
+
+let shouldUpdate = false;
+let newNotificationState = { ...item.notificationState };
+
+// === 3 Days Before ===
+if (daysUntilDeadline <= 3 && daysUntilDeadline > 1 && !item.notificationState.notif_3days) {
+  await this.createNotification(
+    item.id,
+    `⚠️ Peringatan 3 Hari! ${priorityEmoji}`,
+    `${itemType.charAt(0).toUpperCase() + itemType.slice(1)} "${itemTitle}"${categoryInfo} akan berakhir dalam ${Math.ceil(daysUntilDeadline)} hari lagi.`,
+    'warning'
+  );
+  newNotificationState.notif_3days = true;
+  shouldUpdate = true;
+}
+// === 1 Day Before ===
+else if (daysUntilDeadline <= 1 && hoursUntilDeadline > 12 && !item.notificationState.notif_1day) {
+  await this.createNotification(
+    item.id,
+    `🔥 BESOK ${isTask ? 'DEADLINE' : 'JADWAL'}! ${priorityEmoji}`,
+    `${itemType.charAt(0).toUpperCase() + itemType.slice(1)} "${itemTitle}"${categoryInfo} akan ${isTask ? 'berakhir' : 'dimulai'} besok!`,
+    'warning'
+  );
+  newNotificationState.notif_1day = true;
+  shouldUpdate = true;
+}
+// === 3 Hours Before ===
+else if (hoursUntilDeadline <= 3 && hoursUntilDeadline > 2.9 && !item.notificationState.notif_3hours) {
+  await this.createNotification(
+    item.id,
+    `⚠️ ${isTask ? 'DEADLINE' : 'JADWAL'} MENDEKATI! ${priorityEmoji}`,
+    `${itemType.charAt(0).toUpperCase() + itemType.slice(1)} "${itemTitle}"${categoryInfo} akan ${isTask ? 'berakhir' : 'dimulai'} dalam 3 jam lagi! Segera selesaikan sekarang!`,
+    'warning'
+  );
+  newNotificationState.notif_3hours = true;
+  shouldUpdate = true;
+}
+// === 1 Hour Before ===
+else if (hoursUntilDeadline <= 1 && minutesUntilDeadline > 15 && !item.notificationState.notif_1hour) {
+  const minutes = Math.floor(minutesUntilDeadline);
+  await this.createNotification(
+    item.id,
+    `🚨 URGENT: ${isTask ? 'DEADLINE' : 'JADWAL'} SANGAT DEKAT! ${priorityEmoji}`,
+    `${itemType.charAt(0).toUpperCase() + itemType.slice(1)} "${itemTitle}"${categoryInfo} akan ${isTask ? 'berakhir' : 'dimulai'} dalam ${minutes} menit lagi!`,
+    'urgent'
+  );
+  newNotificationState.notif_1hour = true;
+  shouldUpdate = true;
+}
+// === 15 Minutes Before ===
+else if (minutesUntilDeadline <= 15 && minutesUntilDeadline > 0 && !item.notificationState.notif_15minutes) {
+  const minutes = Math.floor(minutesUntilDeadline);
+  await this.createNotification(
+    item.id,
+    `🔥 ${isTask ? 'DEADLINE' : 'JADWAL'} TINGGAL ${minutes} MENIT! ${priorityEmoji}`,
+    `${itemType.charAt(0).toUpperCase() + itemType.slice(1)} "${itemTitle}"${categoryInfo} akan ${isTask ? 'berakhir' : 'dimulai'} dalam ${minutes} menit lagi! INI PERINGATAN TERAKHIR!`,
+    'urgent'
+  );
+  newNotificationState.notif_15minutes = true;
+  shouldUpdate = true;
+}
+// === Expired (once only) ===
+else if (timeDiff <= 0 && timeDiff > -3600000 && !item.notificationState.notif_expired) {
+  await this.createNotification(
+    item.id,
+    `⏰ ${isTask ? 'DEADLINE' : 'JADWAL'} TELAH TIBA! ${priorityEmoji}`,
+    `Waktu untuk ${itemType} "${itemTitle}"${categoryInfo} telah ${isTask ? 'habis' : 'dimulai'}!`,
+    'urgent'
+  );
+  newNotificationState.notif_expired = true;
+  shouldUpdate = true;
+}
+
+// === Update Firestore if needed ===
+if (shouldUpdate) {
+  try {
+    const collectionName = item.type === 'task' ? 'task' : 'planner';
+    await updateDoc(doc(db, collectionName, item.id), {
+      notificationState: newNotificationState,
+      updated_at: Timestamp.now()
+    });
+    item.notificationState = newNotificationState; // sync lokal
+  } catch (err) {
+    console.error("❌ Failed to update notificationState in Firestore:", err);
+  }
+}
+}
+}
+
+
+getPriorityEmoji(priority) {
+const priorityMap = {
+'tinggi': '🔴',
+'high': '🔴',
+'medium': '🟡',
+'sedang': '🟡',
+'rendah': '🟢',
+'low': '🟢'
+};
+return priorityMap[priority?.toLowerCase()] || '⚪';
+}
+
+async handleTaskCompletion(taskId, taskTitle, isCompleted) {
+if (!currentUser) return;
+
+try {
+if (isCompleted) {
+// Create completion notification
+await this.createNotification(
+taskId,
+`✅ Tugas Selesai!`,
+`Selamat! Tugas "${taskTitle}" telah berhasil diselesaikan. Kerja bagus!`,
+'success'
+);
+
+// Mark related notifications as resolved
+const relatedNotifications = this.notifications.filter(n => n.task_id === taskId && !n.is_resolved);
+
+if (relatedNotifications.length > 0) {
+const batch = writeBatch(db);
+
+relatedNotifications.forEach(notification => {
+const notificationRef = doc(db, "notifications", notification.id);
+batch.update(notificationRef, {
+is_read: true,
+updated_at: Timestamp.now()
+});
+});
+
+await batch.commit();
+
+// Update local notifications
+relatedNotifications.forEach(notification => {
+notification.is_read = true;
+notification.updated_at = new Date();
+});
+
+this.renderNotifications();
+this.updateNotificationCount();
+}
+}
+} catch (error) {
+console.error("Error handling task completion:", error);
+}
+}
+
+updateNotificationCount() {
+const unreadCount = this.notifications.filter(n => !n.is_read).length;
+const countElement = document.getElementById('notificationCount');
+if (countElement) {
+countElement.textContent = unreadCount > 99 ? '99+' : unreadCount.toString();
+countElement.style.display = unreadCount > 0 ? 'flex' : 'none';
+}
+}
+
+async markAsRead(notificationId) {
+if (!currentUser) {
+console.error('User not authenticated');
+return;
+}
+
+try {
+await updateDoc(doc(db, "notifications", notificationId), {
+is_read: true,
+updated_at: Timestamp.now()
+});
+
+const notification = this.notifications.find(n => n.id === notificationId);
+if (notification) {
+notification.is_read = true;
+notification.updated_at = new Date();
+}
+
+const allNotification = allNotifications.find(n => n.id === notificationId);
+if (allNotification) {
+allNotification.is_read = true;
+allNotification.updated_at = new Date();
+}
+
+this.updateNotificationCount();
+this.renderNotifications();
+} catch (error) {
+console.error("Error marking notification as read:", error);
+this.showToast('Error', 'Gagal menandai sebagai dibaca', 'error');
+}
+}
+
+async markAllAsRead() {
+if (!currentUser) {
+console.error('User not authenticated');
+return;
+}
+
+const unreadNotifications = this.notifications.filter(n => !n.is_read);
+
+if (unreadNotifications.length === 0) {
+this.showToast('Info', 'Tidak ada notifikasi yang belum dibaca', 'info');
+return;
+}
+
+try {
+const batch = writeBatch(db);
+
+unreadNotifications.forEach(notification => {
+const notificationRef = doc(db, "notifications", notification.id);
+batch.update(notificationRef, {
+is_read: true,
+updated_at: Timestamp.now()
+});
+});
+
+await batch.commit();
+
+unreadNotifications.forEach(n => {
+n.is_read = true;
+n.updated_at = new Date();
+});
+
+allNotifications.forEach(n => {
+if (unreadNotifications.find(un => un.id === n.id)) {
+n.is_read = true;
+n.updated_at = new Date();
+}
+});
+
+this.updateNotificationCount();
+this.renderNotifications();
+
+this.showToast('Berhasil', 'Semua notifikasi telah ditandai sebagai dibaca', 'success');
+} catch (error) {
+console.error("Error marking all notifications as read:", error);
+this.showToast('Error', 'Gagal menandai notifikasi sebagai dibaca', 'error');
+}
+}
+
+async deleteNotification(notificationId) {
+if (!currentUser) {
+console.error('User not authenticated');
+return;
+}
+
+if (!confirm('Apakah Anda yakin ingin menghapus notifikasi ini?')) {
+return;
+}
+
+try {
+await deleteDoc(doc(db, "notifications", notificationId));
+
+this.notifications = this.notifications.filter(n => n.id !== notificationId);
+allNotifications = allNotifications.filter(n => n.id !== notificationId);
+
+this.renderNotifications();
+this.updateNotificationCount();
+
+this.showToast('Berhasil', 'Notifikasi berhasil dihapus', 'success');
+} catch (error) {
+console.error("Error deleting notification:", error);
+this.showToast('Error', 'Gagal menghapus notifikasi', 'error');
+}
+}
+
+async clearAllNotifications() {
+if (!currentUser) {
+console.error('User not authenticated');
+this.showToast('Error', 'Pengguna belum login.', 'error');
+return;
+}
+
+if (!confirm('Apakah Anda yakin ingin menghapus SEMUA notifikasi secara permanen? Tindakan ini tidak dapat dibatalkan.')) {
+return;
+}
+
+try {
+const notificationsRef = collection(db, "notifications");
+const q = query(notificationsRef, where("user_id", "==", currentUser.uid));
+const querySnapshot = await getDocs(q);
+
+if (querySnapshot.empty) {
+this.showToast('Info', 'Tidak ada notifikasi untuk dihapus', 'info');
+return;
+}
+
+const batch = writeBatch(db);
+querySnapshot.forEach((document) => {
+batch.delete(doc(db, "notifications", document.id));
+});
+
+await batch.commit();
+
+this.notifications = [];
+allNotifications = [];
+this.updateNotificationCount();
+this.renderNotifications();
+
+this.showToast('Berhasil', 'Semua notifikasi telah dihapus secara permanen', 'success');
+} catch (error) {
+console.error("Error clearing all notifications:", error);
+this.showToast('Error', 'Gagal menghapus semua notifikasi', 'error');
+}
+}
+
+getFilteredNotifications() {
+let filtered = [...allNotifications];
+
+switch (currentFilter) {
+case 'unread':
+filtered = filtered.filter(n => !n.is_read);
+break;
+case 'read':
+filtered = filtered.filter(n => n.is_read);
+break;
+default: // 'all'
+break;
+}
+
+return filtered;
+}
+
+renderNotifications() {
+const loadingState = document.getElementById('loadingState');
+const notificationList = document.getElementById('notificationList');
+const emptyState = document.getElementById('emptyState');
+
+loadingState.style.display = 'none';
+
+const filteredNotifications = this.getFilteredNotifications();
+
+if (filteredNotifications.length === 0) {
+notificationList.style.display = 'none';
+emptyState.style.display = 'block';
+return;
+}
+
+notificationList.style.display = 'flex';
+emptyState.style.display = 'none';
+
+notificationList.innerHTML = filteredNotifications.map(notification => `
+<div class="notification-item ${!notification.is_read ? 'unread' : 'read'}"
+data-id="${notification.id}">
+<div class="notification-body" onclick="notificationManager.markAsRead('${notification.id}')">
+<div class="notification-item-header">
+<div class="notification-title-text">
+${notification.title}
+</div>
+<div class="notification-actions-header">
+<span class="notification-type-badge">${this.getTypeLabel(notification.type)}</span>
+<button class="btn-delete-notification" onclick="event.stopPropagation(); notificationManager.deleteNotification('${notification.id}')" title="Hapus notifikasi">
+<i class="fas fa-times"></i>
+</button>
+</div>
+</div>
+<div class="notification-message">${notification.message}</div>
+<div class="notification-time">
+${notification.is_read ? '<span class="read-indicator">✓ Dibaca</span>' : ''}
+${this.formatTime(notification.created_at)}
+</div>
+</div>
+</div>
+`).join('');
+}
+
+getTypeLabel(type) {
+const labels = {
+'urgent': 'Urgent',
+'warning': 'Peringatan',
+'reminder': 'Pengingat',
+'success': 'Berhasil',
+'info': 'Info',
+'error': 'Error'
+};
+return labels[type] || 'Info';
+}
+
+formatTime(date) {
+const now = new Date();
+const diff = now - date;
+const minutes = Math.floor(diff / 60000);
+const hours = Math.floor(minutes / 60);
+const days = Math.floor(hours / 24);
+
+if (days > 0) {
+return `${days} hari yang lalu`;
+} else if (hours > 0) {
+return `${hours} jam yang lalu`;
+} else if (minutes > 0) {
+return `${minutes} menit yang lalu`;
+} else {
+return 'Baru saja';
+}
+}
+
+searchNotifications(query) {
+if (!query.trim()) {
+allNotifications = [...this.notifications];
+} else {
+allNotifications = this.notifications.filter(notification =>
+notification.title.toLowerCase().includes(query.toLowerCase()) ||
+notification.message.toLowerCase().includes(query.toLowerCase())
+);
+}
+this.renderNotifications();
+}
+}
+
+// Initialize notification manager
+let notificationManager = new NotificationManager();
+
+// Sidebar functions
+function toggleSidebar() {
+const sidebar = document.getElementById('sidebar');
+const mainContent = document.getElementById('mainContent');
+
+if (sidebarOpen) {
+sidebar.classList.add('collapsed');
+mainContent.classList.add('sidebar-collapsed');
+sidebarOpen = false;
+} else {
+sidebar.classList.remove('collapsed');
+mainContent.classList.remove('sidebar-collapsed');
+sidebarOpen = true;
+}
+}
+
+// Make toggleSidebar globally available
+window.toggleSidebar = toggleSidebar;
+
+// Profile dropdown
+function updateProfileDropdown() {
+const profileDropdown = document.getElementById('profileDropdown');
+if (!profileDropdown) return;
+
+if (currentUser) {
+profileDropdown.innerHTML = `
+<a href="editprofil.html">
+<i class="fas fa-user-edit"></i> Ubah Profil
+</a>
+<a href="#" id="logoutBtn">
+<i class="fas fa-sign-out-alt"></i> Keluar
+</a>
+`;
+
+const logoutBtn = document.getElementById('logoutBtn');
+if (logoutBtn) {
+logoutBtn.addEventListener('click', async (e) => {
+e.preventDefault();
+if (confirm('Yakin ingin logout?')) {
+try {
+notificationManager.cleanup();
+await signOut(auth);
+} catch (error) {
+console.error('Error signing out:', error);
+}
+}
+});
+}
+} else {
+profileDropdown.innerHTML = `
+<a href="login.html">
+<i class="fas fa-sign-in-alt"></i> Daftar/Masuk
+</a>
+`;
+}
+}
+
+// Auth state change
+onAuthStateChanged(auth, async (user) => {
+currentUser = user;
+updateProfileDropdown();
+
+if (user) {
+await notificationManager.init();
+} else {
+notificationManager.cleanup();
+notificationManager.notifications = [];
+allNotifications = [];
+notificationManager.showEmptyState();
+}
+});
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', () => {
+const profileWrapper = document.getElementById('profileWrapper');
+const profileIcon = document.getElementById('profileIcon');
+
+if (profileIcon) {
+profileIcon.addEventListener('click', (e) => {
+e.stopPropagation();
+profileWrapper.classList.toggle('active');
+});
+}
+
+document.addEventListener('click', (e) => {
+if (profileWrapper && !profileWrapper.contains(e.target)) {
+profileWrapper.classList.remove('active');
+}
+});
+
+// Filter buttons
+document.querySelectorAll('.filter-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+document.querySelector('.filter-btn.active')?.classList.remove('active');
+btn.classList.add('active');
+currentFilter = btn.dataset.filter;
+if (notificationManager) {
+notificationManager.renderNotifications();
+}
+});
+});
+
+// Search functionality
+const searchInput = document.getElementById('searchInput');
+if (searchInput) {
+let searchTimeout;
+searchInput.addEventListener('input', (e) => {
+clearTimeout(searchTimeout);
+searchTimeout = setTimeout(() => {
+if (notificationManager) {
+notificationManager.searchNotifications(e.target.value);
+}
+}, 300);
+});
+}
+
+// Mark all as read button
+const markAllReadBtn = document.getElementById('markAllReadBtn');
+if (markAllReadBtn) {
+markAllReadBtn.addEventListener('click', (e) => {
+e.preventDefault();
+if (notificationManager) {
+notificationManager.markAllAsRead();
+}
+});
+}
+
+// Clear all button
+const clearAllBtn = document.getElementById('clearAllBtn');
+if (clearAllBtn) {
+clearAllBtn.addEventListener('click', (e) => {
+e.preventDefault();
+if (notificationManager) {
+notificationManager.clearAllNotifications();
+}
+});
+}
+});
+
+// Make notificationManager globally available for onclick handlers
+window.notificationManager = notificationManager;
+
+// Cleanup on page unload
+window.addEventListener('beforeunload', () => {
+if (notificationManager) {
+notificationManager.cleanup();
+}
+});
+
+</script>
+</body>
+</html>

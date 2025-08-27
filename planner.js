@@ -33,7 +33,7 @@ export { db, auth, collection, doc, setDoc, getDoc, updateDoc, serverTimestamp, 
 const API_CONFIG = {
     OPENROUTER_URL: 'https://openrouter.ai/api/v1/chat/completions',
     //API_KEY: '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',
-    API_KEY:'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', //UNTUK UJI COBA KE DOSEN
+    API_KEY:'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', //UNTUK UJI COBA KE DOSEN
     //API_KEY:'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',
     //API_KEY:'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',//, UNTUK UJI COBA KE DOSEN
     //API_KEY:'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',
@@ -3687,4 +3687,5 @@ window.addEventListener('beforeunload', () => {
     if (window.plannerListeners) {
         window.plannerListeners.forEach(unsubscribe => unsubscribe());
     }
+
 });
